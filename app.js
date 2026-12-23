@@ -118,7 +118,7 @@
   function parseRoute() {
     const raw = location.hash.replace(/^#\/?/, '');
     const parts = raw.split('/').filter(Boolean).map(p => { try { return decodeURIComponent(p); } catch (e) { return p; } });
-    return { section: parts[0] || 'home', slug: parts[1] || null };
+    return { section: parts[0] || 'home', slug: parts[1] || null, sub: parts[2] || null, parts: parts };
   }
   function findItem(sec, slug) {
     if (!DATA[sec]) return null;
@@ -147,6 +147,26 @@
       html = viewCheat(); tab = 'cheat';
     } else if (r.section === 'progress') {
       html = viewProgress(); tab = 'progress';
+    } else if (r.section === 'writing') {
+      tab = 'writing';
+      if (r.slug === 'email') html = viewWritingEmail();
+      else if (r.slug === 'solutions') html = viewWritingSolutions();
+      else if (r.slug === 'part1') html = viewWritingPart1();
+      else if (r.slug === 'part23') html = viewWritingPart23();
+      else if (r.slug === 'sets') html = viewWritingSets();
+      else if (r.slug === 'set' && r.sub) html = viewWritingSet(r.sub);
+      else html = viewWritingHub();
+    } else if (r.section === 'speaking') {
+      tab = 'speaking';
+      if (r.slug === 'frames') html = viewSpeakingFrames();
+      else if (r.slug === 'p1') html = viewSpeakingP1();
+      else if (r.slug === 'p2' && r.sub) html = viewSpeakingPicDetail('p2', r.sub);
+      else if (r.slug === 'p2') html = viewSpeakingPicList('p2');
+      else if (r.slug === 'p3' && r.sub) html = viewSpeakingPicDetail('p3', r.sub);
+      else if (r.slug === 'p3') html = viewSpeakingPicList('p3');
+      else if (r.slug === 'p4' && r.sub) html = viewSpeakingP4Detail(r.sub);
+      else if (r.slug === 'p4') html = viewSpeakingP4List();
+      else html = viewSpeakingHub();
     } else if (DATA[r.section]) {
       if (r.section === 'p1') {
         html = viewP1();
@@ -176,6 +196,8 @@
     else if (r.section === 'cards') wireCards();
     else if (r.section === 'progress') wireProgress();
     else if (r.section === 'cheat') wireCheat();
+    else if (r.section === 'writing') { wireWriting(r); wirePlayers(app); }
+    else if (r.section === 'speaking') { wireSpeaking(r); wirePlayers(app); }
     else if (r.section === 'p1') { wirePlayers(app); }
     else if (r.section && DATA[r.section]) {
       const item = r.slug ? findItem(r.section, r.slug) : null;
@@ -378,6 +400,13 @@
     const contIcon = lastValid ? S.icon : 'P5';
     const contOrange = lastValid && S.kind === 'listening';
 
+    const swCards = '<a class="sec-card writing" href="#/writing">'
+      + '<span class="sec-ico writing">✍️</span><div class="sec-main"><div class="sec-name">Writing — Viết email</div><div class="sec-sub">Khung Q4.1/Q4.2 · 76 mẫu câu solution · 42 đề web</div>'
+      + '<div class="sec-progress"><span class="pct" style="text-align:left;min-width:0">Part 1 → Part 4 → Part 2/3</span></div></div><span class="sec-chev">›</span></a>'
+      + '<a class="sec-card speaking" href="#/speaking">'
+      + '<span class="sec-ico speaking">🎤</span><div class="sec-main"><div class="sec-name">Speaking — Nói trôi chảy</div><div class="sec-sub">Khung P2/P3/P4 · 58 topic P4 · 51 tranh P2 · 47 cặp P3</div>'
+      + '<div class="sec-progress"><span class="pct" style="text-align:left;min-width:0">Khung + câu thần chú + mẫu web</span></div></div><span class="sec-chev">›</span></a>';
+
     const cards = ORDER.map((key) => {
       const s = SECTIONS[key];
       const hasProg = key !== 'p1';
@@ -395,13 +424,19 @@
       + '<div class="brand-line"><span class="brand"><span class="brand-logo">B2</span>Aptis ESOL · 23/12</span>'
       + '<button class="install-mini" data-install type="button">⬇ Cài app</button></div>'
       + '<h1 class="home-title">Học đúng chủ đề.<br><span class="grad">Thi tự tin hơn.</span></h1>'
-      + '<p class="home-lead">Bản điện thoại tối ưu cho Android: chỉ giữ đúng danh sách cô giao, có audio, chấm điểm ngay, bản dịch P5 và cheat sheet.</p>'
+      + '<p class="home-lead">Bản điện thoại tối ưu cho Android: Reading, Listening, Speaking, Writing — lọc đúng cô giao, có audio, chấm điểm ngay, bản dịch P5, 76 mẫu câu solution và cheat sheet.</p>'
       + '<div class="exam-banner' + (info.hot ? ' hot' : '') + '"><span class="exam-ico">⏳</span><div class="exam-text"><strong>' + esc(info.label) + '</strong><span>Giả định giờ thi 13:30 — nếu giờ khác cứ học theo thứ tự ưu tiên</span></div><span class="countdown" id="countdownVal">' + esc(info.value) + '</span></div>'
       + '<a class="continue-card" href="' + contHref + '"><span class="continue-ico' + (contOrange ? ' orange' : '') + '">' + contIcon + '</span><div class="continue-main"><div class="continue-label">' + contKicker + '</div><div class="continue-title">' + esc(contTitle) + '</div><div class="continue-sub">' + esc(contSub) + '</div></div><span class="continue-arrow">›</span></a>'
+      + '<div class="home-quick-row">'
+      + '<a class="quick-link hot" href="#/writing/solutions"><span class="ql-ico">🧩</span><span>76 mẫu solution<span class="ql-sub">Viết email Q4.2</span></span></a>'
+      + '<a class="quick-link" href="#/speaking/frames"><span class="ql-ico">🎤</span><span>Khung Speaking<span class="ql-sub">P2 · P3 · P4 + thần chú</span></span></a>'
+      + '<a class="quick-link" href="#/cards"><span class="ql-ico">🎴</span><span>Thẻ ghi nhớ<span class="ql-sub">Ôn nhanh trước thi</span></span></a>'
+      + '<a class="quick-link" href="#/cheat"><span class="ql-ico">📌</span><span>Cheat sheet<span class="ql-sub">P5 cô giáo + mã P3</span></span></a>'
+      + '</div>'
       + '</section>'
-      + '<div class="section-heading"><h2>Chọn phần học</h2><span>Đã master ' + totalStats().done + '/' + totalStats().total + '</span></div>'
-      + '<div class="sec-grid">' + cards + '</div>'
-      + '<div class="home-note"><strong>Mẹo dùng nhanh:</strong> bấm vào từng topic để làm ngay; nút <strong>☆ Master</strong> lưu tiến độ trên máy. Cài app qua nút <strong>⬇ Cài app</strong> (hoặc Chrome ⋮ → Thêm vào màn hình chính) để học như app thật, kể cả khi mất mạng (audio cần mạng).<br><br><strong>Lưu ý:</strong> Reading P5 web chỉ có 7 heading nhưng đề thi thật có 8 heading (1 nhiễu). Web có nhiều topic thừa — bản này đã lọc đúng cô giao.</div>';
+      + '<div class="section-heading"><h2>Chọn kỹ năng</h2><span>Đã master ' + totalStats().done + '/' + totalStats().total + ' topic Đọc &amp; Nghe</span></div>'
+      + '<div class="sec-grid">' + swCards + cards + '</div>'
+      + '<div class="home-note"><strong>Mẹo dùng nhanh:</strong> bấm từng topic để làm ngay; nút <strong>☆ Master</strong> lưu tiến độ trên máy. Cài app qua nút <strong>⬇ Cài app</strong> (hoặc Chrome ⋮ → Thêm vào màn hình chính) để học như app thật, kể cả khi mất mạng (audio cần mạng).<br><br><strong>Mới:</strong> tab <strong>Viết</strong> có 76 mẫu câu solution + khung email + 42 đề web; tab <strong>Nói</strong> có khung Part 2/3/4, câu thần chú và thư viện mẫu web; <strong>Cheat sheet P5</strong> đã thêm bản từ khóa cô giáo.</div>';
   }
   function wireHome() { wireInstallButtons(); }
 
@@ -553,7 +588,12 @@
         + '<select class="select p5-select" data-i="' + i + '" aria-label="Chọn heading cho đoạn ' + p.id + '">' + optHtml + '</select>'
         + '<div class="fb" data-fb="' + i + '"></div></article>';
     }).join('');
-    const key = '<details class="acc"><summary>Xem nhanh thứ tự 7 heading + tiếng Việt</summary><div class="acc-body"><ol class="key-order">'
+    const tp5 = (CONTENT.teacherP5 || {})[item.title];
+    const key = '<details class="acc"><summary>Xem nhanh thứ tự 7 heading + tiếng Việt</summary><div class="acc-body">'
+      + (tp5 ? '<p class="lead-note"><span class="teacher-tag co">CÔ GIÁO</span> Từ khóa cô theo thứ tự:</p><ol class="key-order teacher-order">'
+        + tp5.keywords.map((k, i) => '<li><strong>' + esc(k) + '</strong><span class="vi">' + esc((tp5.vi || [])[i] || '') + '</span></li>').join('')
+        + '</ol><div class="group-label" style="margin-top:10px">Heading web đầy đủ + VI</div>' : '')
+      + '<ol class="key-order">'
       + item.paragraphs.map(p => '<li><strong>' + esc(p.heading) + '</strong><span class="vi">' + esc(p.heading_vi) + '</span></li>').join('')
       + '</ol></div></details>';
     return '<div class="note-card warn"><strong>⚠️ Web thiếu 1 heading nhiễu:</strong> web chỉ có 7 heading cho 7 đoạn; đề thi thật có <strong>8 heading</strong> (thêm 1 nhiễu). Học đúng 7 heading dưới đây; gặp heading lạ → loại.</div>'
@@ -1037,6 +1077,20 @@
           + '<div class="cheat-key-list">' + it.questions.map((q, i) => '<div class="cheat-key-item">Câu ' + (i + 1) + ': <strong>' + esc(q.answerName) + '</strong></div>').join('') + '</div>'
       });
     });
+    Object.keys(CONTENT.teacherP5 || {}).forEach(function (title) {
+      const t = CONTENT.teacherP5[title];
+      deck.push({
+        tag: 'P5 · Từ khóa cô', cls: '', q: 'Từ khóa cô giáo — ' + (t.label || title),
+        a: '<ol class="cheat-order teacher-order">' + t.keywords.map(function (k, i) {
+          return '<li><strong>' + esc(k) + '</strong><span class="vi">' + esc((t.vi || [])[i] || '') + '</span></li>';
+        }).join('') + '</ol>'
+      });
+    });
+    deck.push({ tag: 'Writing · Solution', cls: 'green', q: '1 solution Q4.2 viết theo công thức nào?', a: '<strong>Hành động</strong> (We could + V) → <strong>Chi tiết</strong> (Specifically, who / what / how) → <strong>Lợi ích</strong> (This would ...).' });
+    deck.push({ tag: 'Writing · 3 solution cô', cls: 'green', q: '3 solution kinh điển cô cho Q4.2?', a: '1) Organize a meeting / show. 2) Invite a famous person to give a presentation. 3) Post on social media.' });
+    deck.push({ tag: 'Writing · Email', cls: 'green', q: 'Mở đầu & kết thúc email Q4.2?', a: 'Dear ...,<br>My full name is ... and I am a member of the ... Club.<br>...<br>Thank you for considering my suggestions. I look forward to your response.<br>Best regards,<br>[Foreign name — no period]' });
+    deck.push({ tag: 'Speaking · Câu thần chú', cls: 'orange', q: 'Speaking: câu thần chú khi bí ý?', a: esc(CONTENT.speaking && CONTENT.speaking.magic ? CONTENT.speaking.magic : '') });
+    deck.push({ tag: 'Speaking · Mở đầu P4', cls: 'orange', q: 'Câu mở đầu vạn năng cho Speaking?', a: esc(CONTENT.speaking && CONTENT.speaking.opener ? CONTENT.speaking.opener : '') });
     deck.push({ tag: 'P1 · Mẹo cô', cls: 'orange', q: 'Gặp từ “theatre” trong câu hỏi thì chọn gì?', a: 'Chọn đáp án có <strong>theatre</strong>.' });
     deck.push({ tag: 'P1 · Mẹo cô', cls: 'orange', q: 'Giờ hẹn hay gặp trong Listening P1?', a: '<strong>5:30</strong> · <strong>6:30</strong> · <strong>7:30 pm</strong>' });
     return randShuffle(deck);
@@ -1082,23 +1136,54 @@
      CHEAT SHEET
      ========================================================= */
   function viewCheat() {
-    const p5 = DATA.p5.items.map(it => '<details class="cheat-topic"><summary>' + esc(it.title) + '</summary><div class="ct-body"><ol class="cheat-order">'
-      + it.paragraphs.map(p => '<li><strong>' + esc(p.heading) + '</strong><span class="vi">' + esc(p.heading_vi) + '</span></li>').join('') + '</ol></div></details>').join('');
-    const p3 = '<div class="code-mini-grid">' + DATA.l3.items.map(it => {
+    const teacherP5 = CONTENT.teacherP5 || {};
+    const webOrder = function (it) {
+      return '<ol class="cheat-order">' + it.paragraphs.map(function (p) {
+        return '<li><strong>' + esc(p.heading) + '</strong><span class="vi">' + esc(p.heading_vi) + '</span></li>';
+      }).join('') + '</ol>';
+    };
+    const p5 = DATA.p5.items.map(function (it) {
+      const t = teacherP5[it.title];
+      if (t) {
+        return '<details class="cheat-topic teacher-p5"><summary><span class="teacher-tag co">CÔ GIÁO</span><span class="ct-title">' + esc(t.label || it.title) + '</span></summary><div class="ct-body">'
+          + '<div class="note-card warn" style="margin:0 0 8px;padding:8px 10px;font-size:11.5px">Học <strong>7 từ khóa cô theo đúng thứ tự</strong>. Đề thi thật có 8 heading (thêm 1 heading nhiễu) — gặp heading lạ thì loại.</div>'
+          + '<ol class="cheat-order teacher-order">' + t.keywords.map(function (k, i) {
+            return '<li><strong>' + esc(k) + '</strong><span class="vi">' + esc((t.vi || [])[i] || '') + '</span></li>';
+          }).join('') + '</ol>'
+          + '<details class="mini-acc"><summary>Heading web đầy đủ + tiếng Việt</summary><div class="ma-body">' + webOrder(it) + '</div></details>'
+          + '</div></details>';
+      }
+      return '<details class="cheat-topic teacher-p5"><summary><span class="teacher-tag web">WEB</span><span class="ct-title">' + esc(it.title) + '</span></summary><div class="ct-body">'
+        + '<div class="note-card" style="margin:0 0 8px;padding:8px 10px;font-size:11.5px">Cô chưa ghi thứ tự trong file — học 7 heading web dưới đây (đề thật vẫn có thêm 1 heading nhiễu).</div>'
+        + webOrder(it) + '</div></details>';
+    }).join('');
+    const p3 = '<div class="code-mini-grid">' + DATA.l3.items.map(function (it) {
       const mn = it.mnemonic;
       return '<div class="code-mini"><div class="cm-t">' + esc(it.title) + '</div><div class="cm-c">Nữ ' + esc(mn.nuCode) + '</div><div class="cm-c">Nam ' + esc(mn.namCode) + '</div><div class="cm-sub">' + esc(mn.nuText) + '</div></div>';
     }).join('') + '</div>';
-    const l2 = DATA.l2.items.map(it => '<details class="cheat-topic"><summary>' + esc(it.title) + '</summary><div class="ct-body"><div class="cheat-key-list">'
-      + it.speakers.map(sp => '<div class="cheat-key-item"><span class="ck-label">' + esc(sp.label) + '</span><strong>' + String.fromCharCode(65 + sp.answerIndex) + '. ' + esc(sp.correctText) + '</strong></div>').join('') + '</div></div></details>').join('');
-    const r4 = DATA.r4.items.map(it => '<details class="cheat-topic"><summary>' + esc(it.title) + (it.variant ? ' · ' + esc(it.variant) : '') + '</summary><div class="ct-body"><p style="margin:0 0 7px;font-size:12.3px;color:var(--muted)">' + esc(r4PairsText(it)) + '</p><div class="cheat-key-list">'
-      + it.questions.map((q, i) => '<div class="cheat-key-item">Câu ' + (i + 1) + ': <strong>' + esc(q.answerName) + '</strong><span class="ck-sub">' + esc(q.text) + '</span></div>').join('') + '</div></div></details>').join('');
-    const p2 = DATA.r23.items.map(it => '<details class="cheat-topic"><summary>' + esc(it.title) + '</summary><div class="ct-body"><div class="cheat-key-item"><span class="ck-label">Câu 0</span><strong>' + esc(it.fixed) + '</strong></div><div class="cheat-key-list" style="margin-top:6px">'
-      + it.sentences.map((s, i) => '<div class="cheat-key-item"><strong>' + (i + 1) + '. ' + esc(s) + '</strong></div>').join('') + '</div></div></details>').join('');
+    const l2 = DATA.l2.items.map(function (it) {
+      return '<details class="cheat-topic"><summary>' + esc(it.title) + '</summary><div class="ct-body"><div class="cheat-key-list">'
+        + it.speakers.map(function (sp) { return '<div class="cheat-key-item"><span class="ck-label">' + esc(sp.label) + '</span><strong>' + String.fromCharCode(65 + sp.answerIndex) + '. ' + esc(sp.correctText) + '</strong></div>'; }).join('')
+        + '</div></div></details>';
+    }).join('');
+    const r4 = DATA.r4.items.map(function (it) {
+      return '<details class="cheat-topic"><summary>' + esc(it.title) + (it.variant ? ' · ' + esc(it.variant) : '') + '</summary><div class="ct-body"><p style="margin:0 0 7px;font-size:12.3px;color:var(--muted)">' + esc(r4PairsText(it)) + '</p><div class="cheat-key-list">'
+        + it.questions.map(function (q, i) { return '<div class="cheat-key-item">Câu ' + (i + 1) + ': <strong>' + esc(q.answerName) + '</strong><span class="ck-sub">' + esc(q.text) + '</span></div>'; }).join('') + '</div></div></details>';
+    }).join('');
+    const p2 = DATA.r23.items.map(function (it) {
+      return '<details class="cheat-topic"><summary>' + esc(it.title) + '</summary><div class="ct-body"><div class="cheat-key-item"><span class="ck-label">Câu 0</span><strong>' + esc(it.fixed) + '</strong></div><div class="cheat-key-list" style="margin-top:6px">'
+        + it.sentences.map(function (s, i) { return '<div class="cheat-key-item"><strong>' + (i + 1) + '. ' + esc(s) + '</strong></div>'; }).join('') + '</div></div></details>';
+    }).join('');
+    const emailCheat = '<div class="card"><p class="lead-note" style="margin:0 0 6px"><strong>Q4.2 = 3 đoạn solution</strong> · mỗi đoạn 2–3 câu: <span class="slot">Hành động</span> → <span class="slot">Chi tiết</span> → <span class="slot">Lợi ích</span>.</p>'
+      + '<ul class="rule-list"><li><strong>Tích cực:</strong> It’s a great idea → happy / excited.</li><li><strong>Tiêu cực:</strong> It’s an important issue → worried / upset.</li><li><strong>3 solution cô:</strong> organize meeting/show → invite famous person → post on social media.</li><li><strong>Kết:</strong> Best regards, + tên nước ngoài (không chấm sau tên).</li></ul>'
+      + '<div class="tc-tags" style="margin-top:9px"><a class="tc-tag green" href="#/writing/solutions" style="text-decoration:none">🧩 76 mẫu solution</a><a class="tc-tag blue" href="#/writing/email" style="text-decoration:none">✉️ Khung email</a><a class="tc-tag orange" href="#/speaking/frames" style="text-decoration:none">🎤 Khung Speaking</a></div></div>';
     return topbar({ kicker: 'Cheat sheet', title: 'Tóm tắt trước giờ thi' })
-      + '<div class="tab-head" style="padding-top:8px"><p>Chỉ nội dung cô giao — mở nhanh phần cần nhớ. Bấm từng dòng để xem.</p></div>'
+      + '<div class="tab-head" style="padding-top:8px"><p>Chỉ nội dung tinh túy cô giao + web mẹ — mở nhanh phần cần nhớ. Bấm từng dòng để xem.</p></div>'
       + '<div class="cheat-list">'
-      + '<div class="note-card warn"><strong>Mẹo phòng thi:</strong> P5 gặp heading lạ → loại (đề thật có 8 heading, web chỉ 7). P4: 3 cặp + 1 câu lẻ. P1: “theatre” → chọn; giờ hẹn 5:30 / 6:30 / 7:30. Reading P2: nhớ từ khóa nối câu.</div>'
-      + '<div class="group-label">Reading P5 · 13 topic cô giao</div>' + p5
+      + '<div class="home-quick-row" style="padding:0"><a class="quick-link hot" href="#/writing/solutions"><span class="ql-ico">🧩</span><span>76 mẫu solution<span class="ql-sub">Email Q4.2</span></span></a><a class="quick-link" href="#/speaking/frames"><span class="ql-ico">🎤</span><span>Khung Speaking<span class="ql-sub">P2 · P3 · P4</span></span></a></div>'
+      + '<div class="note-card warn"><strong>Mẹo phòng thi:</strong> P5 gặp heading lạ → loại (đề thật có 8 heading, web chỉ 7). P4 Reading: 3 cặp + 1 câu lẻ. P1 Listening: “theatre” → chọn; giờ hẹn 5:30 / 6:30 / 7:30. Reading P2: nhớ từ khóa nối câu.</div>'
+      + '<div class="group-label">Reading P5 · Bản cô giáo (từ khóa) + web</div>' + p5
+      + '<div class="group-label">Writing · Cheat email 3 dòng</div>' + emailCheat
       + '<div class="group-label">Listening P3 · 17 mã 2 giọng</div>' + p3
       + '<div class="group-label">Listening P2 · 8 topic cô giao</div>' + l2
       + '<div class="group-label">Reading P4 · cặp đáp án</div>' + r4
@@ -1148,6 +1233,398 @@
       state.done = {}; state.last = null; saveState();
       toast('Đã xóa tiến độ'); render();
     });
+  }
+
+  /* =========================================================
+     SPEAKING + WRITING (v3) — curated từ Word cô + web mẹ
+  ========================================================= */
+  const SWDATA = window.APTIS_SW || { writingSets: [], writingPart1Bank: [], speakingPart1: [], speakingP4: [], speakingP4Combined: [], speakingP2: [], speakingP3: [] };
+  const CONTENT = window.APTIS_CONTENT_SW || { teacherP5: {}, writingRules: [], reactionBank: {}, emailFrames: {}, wordSolutionCombos: [], solutionFormula: {}, solutionGroups: [], speaking: {}, writingPart23: {} };
+
+  function hlSlots(s) {
+    return esc(s).replace(/\[[^\]]+\]/g, function (m) { return '<span class="slot">' + m + '</span>'; });
+  }
+  function keywordPills(text) {
+    return String(text || '').split('·').map(function (s) { return s.trim(); }).filter(Boolean)
+      .map(function (k) { return '<span class="kw">' + esc(k) + '</span>'; }).join('');
+  }
+  function swMenuCard(href, icon, title, sub, hot, cls) {
+    return '<a class="sw-menu-card ' + (cls || '') + (hot ? ' hot' : '') + '" href="' + href + '">'
+      + '<span class="sw-menu-ico">' + icon + '</span>'
+      + '<div class="sw-menu-main"><div class="sw-menu-title">' + esc(title) + (hot ? ' <span class="hot-badge">HOT</span>' : '') + '</div><div class="sw-menu-sub">' + esc(sub) + '</div></div>'
+      + '<span class="sw-menu-arrow">›</span></a>';
+  }
+  function listCardHtml(href, icon, title, sub, tags) {
+    return '<a class="topic-card" href="' + href + '">'
+      + '<span class="tc-num" style="font-size:15px">' + icon + '</span>'
+      + '<div class="tc-body"><div class="tc-title">' + esc(title) + '</div>' + (tags ? '<div class="tc-tags">' + tags + '</div>' : '') + (sub ? '<div class="tc-tags"><span class="tc-tag">' + esc(sub) + '</span></div>' : '') + '</div>'
+      + '<span class="tc-check" style="border-color:transparent">›</span></a>';
+  }
+  function isWritingActiveRoute(r) { return r.section === 'writing'; }
+  function isSpeakingActiveRoute(r) { return r.section === 'speaking'; }
+
+  /* ---------- WRITING HUB ---------- */
+  function viewWritingHub() {
+    const rules = (CONTENT.writingRules || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
+    return '<div class="sw-hero"><span class="kicker">Writing · Cấp tốc</span>'
+      + '<h1>Viết email ăn điểm</h1>'
+      + '<p>Không học vẹt — nắm <strong>form email Part 4</strong>, có sẵn <strong>76 mẫu câu solution</strong> chia 19 nhóm, khung Q4.1/Q4.2, 104 câu Part 1 và 42 đề web kèm bài mẫu.</p></div>'
+      + '<div class="wrap-pad"><div class="card"><h3 class="subhead">⚡ Thứ tự làm bài</h3><div class="template-box"><div class="tl"><b>Part 1</b> → <b>Part 4</b> → <b>Part 2/3</b> — làm Part 4 khi còn tỉnh nhất.</div></div><ul class="rule-list" style="margin-top:9px">' + rules + '</ul></div></div>'
+      + '<div class="sw-menu">'
+      + swMenuCard('#/writing/solutions', '🧩', 'Cách viết Solution — 76 mẫu câu', '19 nhóm ý tưởng: sự kiện, khách mời, social media, tài trợ, lịch linh hoạt, feedback…', true, '')
+      + swMenuCard('#/writing/email', '✉️', 'Khung email Q4.1 + Q4.2', 'Câu mở đầu tích cực/tiêu cực, câu nối, 3 combo solution kinh điển', false, '')
+      + swMenuCard('#/writing/part23', '💬', 'Part 2 & Part 3 — mẫu câu', 'Short text 20–30 từ và chat 3 câu 30–40 từ', false, '')
+      + swMenuCard('#/writing/part1', '1️⃣', 'Part 1 — 104 câu hỏi + trả lời', 'Câu hỏi cá nhân hay gặp trên web, trả lời mẫu ngắn gọn', false, '')
+      + swMenuCard('#/writing/sets', '📚', '42 đề Writing web + bài mẫu', 'Đủ 4 part theo từng club: câu hỏi, đề bài, email mẫu Q4.1 & Q4.2', false, '')
+      + '</div><div style="height:18px"></div>';
+  }
+
+  /* ---------- WRITING EMAIL FRAMES ---------- */
+  function reactionCard(title, icon, list, cls) {
+    return '<div class="card"><h3 class="subhead">' + icon + ' ' + esc(title) + '</h3><ul class="rule-list">'
+      + (list || []).map(function (x) { return '<li>' + hlSlots(x) + '</li>'; }).join('') + '</ul></div>';
+  }
+  function frameCard(frame, accent) {
+    return '<div class="card"><h3 class="subhead">' + esc(frame.title) + '</h3><div class="frame-box">'
+      + (frame.lines || []).map(function (ln, i) { return '<div class="frame-line' + ((ln === '' || i === 1 && frame.title.indexOf('Formal') >= 0) ? ' gap' : '') + '">' + hlSlots(ln) + '</div>'; }).join('')
+      + '</div><p class="lead-note" style="margin:8px 0 0">' + esc(frame.note || '') + '</p></div>';
+  }
+  function viewWritingEmail() {
+    const rb = CONTENT.reactionBank || {};
+    const frames = CONTENT.emailFrames || {};
+    const combos = (CONTENT.wordSolutionCombos || []).map(function (c) {
+      return '<div class="combo-card"><h4>' + esc(c.title) + '</h4><ol>' + (c.ideas || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol><div class="combo-sample">' + hlSlots(c.sample) + '</div></div>';
+    }).join('');
+    return topbar({ back: '#/writing', kicker: 'Writing · Email', title: 'Khung email & mẫu câu' })
+      + '<div class="wrap-pad">'
+      + '<div class="note-card warn"><strong>Nhớ nhanh:</strong> Q4.1 informal ~50 từ (viết cho bạn); Q4.2 formal 120–150 từ (viết cho chủ tịch CLB). Đề tích cực → <strong>great idea / happy / excited</strong>; đề tiêu cực → <strong>important issue / worried / upset</strong>. Kết thúc bằng tên, <strong>không chấm</strong> sau tên.</div>'
+      + (frames.informal ? frameCard(frames.informal) : '')
+      + (frames.formal ? frameCard(frames.formal) : '')
+      + reactionCard('Câu mở đầu — đề TÍCH CỰC', '😊', rb.positive)
+      + reactionCard('Câu mở đầu — đề TIÊU CỰC', '😟', rb.negative)
+      + reactionCard('Câu gợi ý solution', '💡', rb.suggest)
+      + reactionCard('Từ nối đoạn solution', '🔗', rb.connector)
+      + reactionCard('Câu nêu lợi ích / kết quả', '🎯', rb.benefit)
+      + '<div class="group-label">3 combo solution kinh điển (Word + web)</div>' + combos
+      + '<a class="btn primary wide" href="#/writing/solutions">🧩 Mở 76 mẫu câu Solution theo 19 nhóm →</a>'
+      + '<div class="note-card warn"><strong>Checklist trước khi nộp:</strong> đủ số từ chưa? · đúng thì/ngôi? · có 3 solution rõ ràng? · tên nước ngoài? · không có dấu chấm sau tên? · đã kiểm tra chính tả?</div>'
+      + '</div><div style="height:18px"></div>';
+  }
+
+  /* ---------- WRITING SOLUTION BANK ---------- */
+  function viewWritingSolutions() {
+    const f = CONTENT.solutionFormula || {};
+    const formula = '<div class="card"><h3 class="subhead">🧩 ' + esc(f.title || 'Công thức viết solution') + '</h3>'
+      + '<ol class="step-list">' + (f.steps || []).map(function (x) { return '<li>' + hlSlots(x) + '</li>'; }).join('') + '</ol>'
+      + (f.example ? '<div class="sample-answer"><span class="sa-label">Ví dụ 1 solution</span>' + hlSlots(f.example) + '</div>' : '')
+      + (f.combos && f.combos.length ? '<div class="tc-tags" style="margin-top:9px">' + f.combos.map(function (x) { return '<span class="tc-tag">' + esc(x) + '</span>'; }).join('') + '</div>' : '')
+      + '</div>';
+    const groups = (CONTENT.solutionGroups || []).map(function (g) {
+      const pats = (g.patterns || []).map(function (p) {
+        return '<div class="sol-pattern" data-text="' + esc((p[0] + ' ' + (p[1] || '')).toLowerCase()) + '"><div class="sol-en">' + hlSlots(p[0]) + '</div><div class="sol-vi">' + esc(p[1] || '') + '</div></div>';
+      }).join('');
+      return '<details class="sol-group" data-title="' + esc((g.title + ' ' + (g.vi || '')).toLowerCase()) + '" data-id="' + esc(g.id) + '"><summary><span style="font-size:17px">' + esc(g.icon || '💡') + '</span> ' + esc(g.title) + ' <span style="color:var(--muted);font-weight:600;font-size:11px">(' + (g.patterns || []).length + ')</span></summary>'
+        + '<div class="sg-body"><div class="sg-vi">' + esc(g.vi || '') + '</div>' + pats + '</div></details>';
+    }).join('');
+    return topbar({ back: '#/writing', kicker: 'Writing · Solution', title: '76 mẫu câu Solution' })
+      + '<div class="tab-head" style="padding-top:8px"><p>Chọn 3 solution khác nhóm nhau cho Q4.2. Mỗi solution viết 2–3 câu theo công thức: <strong>Hành động → Chi tiết → Lợi ích</strong>.</p></div>'
+      + '<div class="wrap-pad">' + formula + '</div>'
+      + '<div class="sol-search" style="margin-top:10px"><div class="search-box"><input id="solSearch" type="search" placeholder="Tìm nhanh: social, budget, workshop, older people..." autocomplete="off"></div></div>'
+      + '<div class="wrap-pad" id="solGroups">' + groups + '</div>'
+      + '<div class="wrap-pad"><a class="btn ghost wide" href="#/writing/email">← Khung email & combo 3 solution</a></div><div style="height:18px"></div>';
+  }
+  function wireWritingSolutions() {
+    const input = document.getElementById('solSearch');
+    const groups = Array.prototype.slice.call(document.querySelectorAll('.sol-group'));
+    if (!input || !groups.length) return;
+    function apply() {
+      const q = norm(input.value.trim());
+      groups.forEach(function (g) {
+        let matched = 0;
+        const titleMatch = q && (g.dataset.title || '').includes(q);
+        g.querySelectorAll('.sol-pattern').forEach(function (p) {
+          const show = !q || titleMatch || (p.dataset.text || '').includes(q);
+          p.style.display = show ? '' : 'none';
+          if (show) matched++;
+        });
+        g.style.display = matched ? '' : 'none';
+        if (q && matched) g.open = true;
+        if (!q) g.open = false;
+      });
+    }
+    input.addEventListener('input', apply);
+  }
+
+  /* ---------- WRITING PART 1 BANK ---------- */
+  function part1BankHtml(q) {
+    const query = norm(q || '');
+    const list = (SWDATA.writingPart1Bank || []).filter(function (it) {
+      return !query || norm(it.q + ' ' + it.a).includes(query);
+    });
+    if (!list.length) return '<div class="note-card">Không tìm thấy câu hỏi phù hợp.</div>';
+    return list.map(function (x, i) {
+      return '<div class="qa-card"><div class="qa-q">' + esc(x.q) + '</div><div class="qa-a"><strong style="color:var(--ok)">Mẫu:</strong> ' + esc(x.a) + '</div><div class="qa-meta">Xuất hiện trong ' + x.n + '/42 đề web' + (x.n >= 4 ? ' · rất hay gặp' : '') + '</div></div>';
+    }).join('');
+  }
+  function viewWritingPart1() {
+    return topbar({ back: '#/writing', kicker: 'Writing · Part 1', title: '104 câu hỏi Part 1' })
+      + '<div class="tab-head" style="padding-top:8px"><p>Part 1 chỉ cần trả lời <strong>ngắn, thẳng câu hỏi</strong>. Công thức: <strong>1 câu trả lời trực tiếp + 1 lý do / ví dụ</strong>. Có thể học câu hỏi hay gặp (số lần xuất hiện trên web) để phản xạ nhanh.</p></div>'
+      + '<div class="sol-search" style="margin-top:10px"><div class="search-box"><input id="wp1Search" type="search" placeholder="Tìm câu hỏi: weather, favorite, weekend..." autocomplete="off"></div></div>'
+      + '<div class="wrap-pad"><div class="qa-list" id="wp1List">' + part1BankHtml('') + '</div></div><div style="height:18px"></div>';
+  }
+  function wireWritingPart1() {
+    const input = document.getElementById('wp1Search');
+    const list = document.getElementById('wp1List');
+    if (!input || !list) return;
+    input.addEventListener('input', function () { list.innerHTML = part1BankHtml(input.value); });
+  }
+
+  /* ---------- WRITING PART 2/3 ---------- */
+  function viewWritingPart23() {
+    const p23 = CONTENT.writingPart23 || {};
+    function block(p, colorCls) {
+      return '<div class="card"><h3 class="subhead">' + esc(p.title || '') + '</h3>'
+        + '<ol class="step-list">' + (p.steps || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>'
+        + (p.frame ? '<div class="sample-answer" style="margin-top:9px"><span class="sa-label">Khung câu</span>' + hlSlots(p.frame) + '</div>' : '')
+        + (p.phrases ? '<div class="tc-tags" style="margin-top:9px">' + p.phrases.map(function (x) { return '<span class="tc-tag blue">' + esc(x) + '</span>'; }).join('') + '</div>' : '')
+        + (p.examples || []).map(function (ex) {
+          return '<div style="margin-top:10px"><div class="prompt-box"><span class="pb-label">Đề mẫu</span>' + esc(ex.q) + '</div><div class="sample-answer"><span class="sa-label">Bài mẫu web</span>' + esc(ex.a) + '</div></div>';
+        }).join('') + '</div>';
+    }
+    return topbar({ back: '#/writing', kicker: 'Writing · Part 2 & 3', title: 'Part 2 & 3 — mẫu câu' })
+      + '<div class="wrap-pad">'
+      + '<div class="note-card">Web mẹ ghi rõ: <strong>Part 2 — Short text response (20–30 từ)</strong>; <strong>Part 3 — Social Club Chat (3 câu · 30–40 từ/câu)</strong>. Làm nhanh, đủ ý, đúng trọng tâm câu hỏi.</div>'
+      + (p23.part2 ? block(p23.part2, 'writing') : '')
+      + (p23.part3 ? block(p23.part3, 'writing') : '')
+      + '<div class="note-card reading">Muốn xem <strong>42 đề web đầy đủ</strong> (câu hỏi + bài mẫu Part 1–4) → <a class="inline-link" href="#/writing/sets">mở thư viện 42 đề Writing</a>.</div>'
+      + '</div><div style="height:18px"></div>';
+  }
+
+  /* ---------- WRITING SETS LIBRARY ---------- */
+  function writingSetCard(x) {
+    return '<a class="topic-card" href="#/writing/set/' + esc(x.id) + '">'
+      + '<span class="tc-num" style="font-size:16px">' + esc(x.icon || '✍️') + '</span>'
+      + '<div class="tc-body"><div class="tc-title">' + esc(x.club) + '</div><div class="tc-tags"><span class="tc-tag blue">' + esc(x.keyId) + '</span><span class="tc-tag">Part 1 · 2 · 3 · 4</span><span class="tc-tag green">email mẫu Q4.1 + Q4.2</span></div></div>'
+      + '<span class="tc-check" style="border-color:transparent">›</span></a>';
+  }
+  function writingSetListHtml(q) {
+    const query = norm(q || '');
+    const list = (SWDATA.writingSets || []).filter(function (x) { return !query || norm(x.club + ' ' + x.keyId).includes(query); });
+    if (!list.length) return '<div class="note-card">Không tìm thấy đề phù hợp.</div>';
+    return list.map(writingSetCard).join('');
+  }
+  function viewWritingSets() {
+    return topbar({ back: '#/writing', kicker: 'Writing · 42 đề web', title: 'Thư viện 42 đề Writing' })
+      + '<div class="tab-head" style="padding-top:8px"><p>Đủ 4 part theo từng club: Part 1 (5 câu), Part 2 (1 câu), Part 3 (3 câu chat), Part 4 (đề bài + email informal & formal mẫu). Bấm 1 đề để ôn trọn bộ.</p></div>'
+      + '<div class="sol-search" style="margin-top:10px"><div class="search-box"><input id="wsSearch" type="search" placeholder="Tìm club: Art, Book, Fitness, Travel..." autocomplete="off"></div></div>'
+      + '<div class="wrap-pad"><div class="topic-list" id="wsList">' + writingSetListHtml('') + '</div></div><div style="height:18px"></div>';
+  }
+  function wireWritingSets() {
+    const input = document.getElementById('wsSearch');
+    const list = document.getElementById('wsList');
+    if (!input || !list) return;
+    input.addEventListener('input', function () { list.innerHTML = writingSetListHtml(input.value); });
+  }
+  function viewWritingSet(id) {
+    const x = (SWDATA.writingSets || []).find(function (s) { return s.id === String(id); });
+    if (!x) return viewWritingSets();
+    const p1 = x.part1.map(function (q, i) {
+      return '<div class="qa-card"><div class="qa-q">' + (i + 1) + '. ' + esc(q.q) + '</div><div class="qa-a"><strong style="color:var(--ok)">Mẫu:</strong> ' + esc(q.a) + '</div></div>';
+    }).join('');
+    const p3 = x.part3.map(function (q, i) {
+      return '<div style="margin-top:10px"><div class="prompt-box"><span class="pb-label">Câu ' + (i + 1) + '</span>' + esc(q.q) + '</div><div class="sample-answer"><span class="sa-label">Bài mẫu web</span>' + esc(q.a) + '</div></div>';
+    }).join('');
+    return topbar({ back: '#/writing/sets', kicker: 'Writing · ' + x.keyId, title: x.club })
+      + '<div class="wrap-pad">'
+      + '<div class="card"><h3 class="subhead">1️⃣ Part 1 — 5 câu trả lời ngắn</h3><div class="qa-list">' + p1 + '</div></div>'
+      + '<div class="card"><h3 class="subhead">2️⃣ Part 2 — Short text (20–30 từ)</h3><div class="prompt-box"><span class="pb-label">Đề bài</span>' + esc(x.part2.q) + '</div><div class="sample-answer"><span class="sa-label">Bài mẫu web</span>' + esc(x.part2.a) + '</div></div>'
+      + '<div class="card"><h3 class="subhead">3️⃣ Part 3 — Social Club Chat (3 câu · 30–40 từ/câu)</h3>' + p3 + '</div>'
+      + '<div class="card"><h3 class="subhead">4️⃣ Part 4 — Email Writing</h3><div class="prompt-box"><span class="pb-label">Bối cảnh đề</span>' + esc(x.q4main) + '</div>'
+      + '<div class="group-label" style="margin-top:8px">Q4.1 — Informal email (~50 từ)</div><div class="prompt-box"><span class="pb-label">Đề bài</span>' + esc(x.q4_1.prompt) + '</div><div class="sample-answer"><span class="sa-label">Email mẫu web</span>' + esc(x.q4_1.sample) + '</div>'
+      + '<div class="group-label" style="margin-top:12px">Q4.2 — Formal email (120–150 từ)</div><div class="prompt-box"><span class="pb-label">Đề bài</span>' + esc(x.q4_2.prompt) + '</div><div class="sample-answer"><span class="sa-label">Email mẫu web</span>' + esc(x.q4_2.sample) + '</div>'
+      + '<div class="tc-tags" style="margin-top:10px"><a class="tc-tag green" href="#/writing/solutions" style="text-decoration:none">🧩 76 mẫu câu solution</a><a class="tc-tag blue" href="#/writing/email" style="text-decoration:none">✉️ Khung email</a></div></div>'
+      + '<a class="btn ghost wide" href="#/writing/sets">← Danh sách 42 đề</a>'
+      + '</div><div style="height:18px"></div>';
+  }
+
+  /* ---------- SPEAKING HUB ---------- */
+  function viewSpeakingHub() {
+    const sp = CONTENT.speaking || {};
+    const rules = (sp.rules || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
+    return '<div class="sw-hero speaking"><span class="kicker">Speaking · Cấp tốc</span>'
+      + '<h1>Nói trôi chảy, đúng khung</h1>'
+      + '<p>Ưu tiên <strong>fluency</strong> — học form để ứng biến: Part 2 mô tả tranh, Part 3 so sánh 2 tranh, Part 4 kể trải nghiệm theo khung + câu thần chú. Có thư viện mẫu web.</p></div>'
+      + '<div class="wrap-pad"><div class="card"><h3 class="subhead">🎤 Nguyên tắc vàng</h3><ul class="rule-list">' + rules + '</ul></div></div>'
+      + '<div class="sw-menu">'
+      + swMenuCard('#/speaking/frames', '🧠', 'Khung & câu thần chú Part 2 → 4', 'Template Part 2, Part 3, Part 4 bản đầy đủ + rút gọn, 4 câu cảm xúc, câu thần chú', true, 'speaking')
+      + swMenuCard('#/speaking/p4', '📖', 'Part 4 — 58 topic web + 6 đề gộp', 'Prompt 3 câu + bài mẫu cho từng chủ đề trải nghiệm', false, 'speaking')
+      + swMenuCard('#/speaking/p2', '🖼️', 'Part 2 — 51 tranh + bài mẫu', 'Ảnh + 3 câu hỏi + khung gợi ý + câu trả lời mẫu web', false, 'speaking')
+      + swMenuCard('#/speaking/p3', '⚖️', 'Part 3 — 47 cặp tranh so sánh', 'Hai ảnh + câu hỏi so sánh + bài mẫu web', false, 'speaking')
+      + swMenuCard('#/speaking/p1', '💬', 'Part 1 — 28 câu hỏi web', 'Câu hỏi giới thiệu bản thân hay gặp + mẹo trả lời', false, 'speaking')
+      + '</div><div style="height:18px"></div>';
+  }
+
+  /* ---------- SPEAKING FRAMES ---------- */
+  function viewSpeakingFrames() {
+    const sp = CONTENT.speaking || {};
+    const p2 = sp.p2 || {}, p3 = sp.p3 || {}, p4 = sp.p4 || {};
+    const vocab = p2.vocab ? '<div class="vocab-grid">'
+      + Object.keys(p2.vocab).map(function (k) {
+        const labels = { people: '👥 Người', places: '📍 Địa điểm', actions: '🏃 Hành động', feelings: '😊 Cảm xúc' };
+        return '<div class="vocab-col"><h5>' + (labels[k] || k) + '</h5><div class="vocab-pills">' + p2.vocab[k].map(function (w) { return '<span class="vocab-pill">' + esc(w) + '</span>'; }).join('') + '</div></div>';
+      }).join('') + '</div>' : '';
+    const lines = function (arr, cls) {
+      return '<div class="template-lines">' + (arr || []).map(function (x, i) {
+        return '<div class="template-line ' + (cls || '') + '"><span class="tl-n">' + (i + 1) + '</span><span>' + hlSlots(x) + '</span></div>';
+      }).join('') + '</div>';
+    };
+    const full = (p4.full || []).map(function (p, i) { return '<p style="margin:0 0 7px;font-size:12.8px;line-height:1.62"><strong style="color:var(--muted)">Đoạn ' + (i + 1) + ':</strong> ' + esc(p) + '</p>'; }).join('');
+    const short = (p4.short || []).map(function (p, i) { return '<p style="margin:0 0 7px;font-size:13px;line-height:1.62"><strong style="color:var(--muted)">Đoạn ' + (i + 1) + ':</strong> ' + esc(p) + '</p>'; }).join('');
+    return topbar({ back: '#/speaking', kicker: 'Speaking · Khung', title: 'Khung & câu thần chú', orange: true })
+      + '<div class="wrap-pad">'
+      + '<div class="card"><h3 class="subhead">🗣️ Mở đầu vạn năng</h3><div class="magic-box"><p>' + hlSlots(sp.opener || '') + '</p></div>'
+      + '<p class="lead-note" style="margin:8px 0 0">Muốn trả lời Part 1? <a class="inline-link" href="#/speaking/p1">28 câu hỏi web + mẹo →</a></p></div>'
+
+      + '<div class="card"><h3 class="subhead">🖼️ Part 2 — Mô tả 1 tranh</h3><p class="lead-note">' + esc(p2.keywords || '') + '</p>' + lines(p2.template) + vocab + '</div>'
+
+      + '<div class="card"><h3 class="subhead">⚖️ Part 3 — So sánh 2 tranh</h3><p class="lead-note">' + esc(p3.keywords || '') + '</p>' + lines(p3.template)
+      + '<div class="tc-tags" style="margin-top:8px">' + (p3.phrases || []).map(function (x) { return '<span class="tc-tag">' + esc(x) + '</span>'; }).join('') + '</div></div>'
+
+      + '<div class="card"><h3 class="subhead">🎤 Part 4 — Kể trải nghiệm (trọng tâm)</h3>'
+      + '<div class="magic-box" style="margin-bottom:9px"><h3>Mở đầu</h3><p>' + hlSlots(p4.opener || '') + '</p></div>'
+      + '<div class="note-card reading" style="margin-bottom:8px"><strong>Bản rút gọn — khuyên dùng khi thi:</strong> 6 đoạn ngắn, dễ nhớ, đủ ý cho cả 3 câu hỏi.</div>'
+      + '<div class="card" style="padding:10px 11px">' + short + '</div>'
+      + '<details class="acc" style="margin-top:9px"><summary>Bản đầy đủ (nếu muốn học kỹ hơn)</summary><div class="acc-body">' + full + '</div></details>'
+      + '<div class="group-label">4 câu cảm xúc — dùng khi bí</div>'
+      + (p4.emotions || []).map(function (x, i) { return '<div class="emotion-card" style="margin-bottom:7px"><span class="em-n">' + (i + 1) + '</span>' + esc(x) + '</div>'; }).join('')
+      + '<div class="magic-box"><h3>✨ Câu thần chú (không nghĩ ra gì thì đọc)</h3><p>' + esc(p4.magic || '') + '</p></div>'
+      + '<div class="group-label">Khung xương 7 câu</div><div class="template-box">' + (p4.skeleton || []).map(function (x) { return '<div class="tl">' + esc(x) + '</div>'; }).join('') + '</div>'
+      + '<p class="lead-note" style="margin:9px 0 0">Vào thi chỉ cần thay <strong>5–7 từ khóa</strong> theo đề. Mục tiêu B1: nói đủ thời gian, trôi chảy, ít lỗi — không cần từ vựng khó.</p>'
+      + '<a class="btn orange wide" style="margin-top:10px" href="#/speaking/p4">📖 Luyện 58 topic Part 4 web →</a></div>'
+      + '</div><div style="height:18px"></div>';
+  }
+
+  /* ---------- SPEAKING PART 1 ---------- */
+  function viewSpeakingP1() {
+    const rows = (SWDATA.speakingPart1 || []).map(function (x, i) {
+      return '<div class="qa-card"><div class="qa-q">' + (i + 1) + '. ' + esc(x.q) + '</div><div class="qa-meta">Xuất hiện ' + x.n + ' lần trong 42 đề web</div></div>';
+    }).join('');
+    return topbar({ back: '#/speaking', kicker: 'Speaking · Part 1', title: '28 câu hỏi Part 1', orange: true })
+      + '<div class="tab-head" style="padding-top:8px"><p>Part 1 là câu hỏi cá nhân. Trả lời <strong>2 câu</strong>: câu 1 trả lời thẳng, câu 2 thêm lý do hoặc ví dụ. Không cần học thuộc — dùng câu mở đầu + từ khóa.</p></div>'
+      + '<div class="wrap-pad"><div class="note-card">Ví dụ: <em>“I usually spend my free time reading and listening to music. I like reading because it helps me relax after a long day.”</em></div>'
+      + '<div class="qa-list">' + rows + '</div>'
+      + '<a class="btn ghost wide" href="#/speaking/frames">← Khung trả lời & câu thần chú</a></div><div style="height:18px"></div>';
+  }
+
+  /* ---------- SPEAKING P2 / P3 PICTURES ---------- */
+  function speakingPicListHtml(kind, q) {
+    const arr = kind === 'p2' ? (SWDATA.speakingP2 || []) : (SWDATA.speakingP3 || []);
+    const query = norm(q || '');
+    const list = arr.filter(function (x) { return !query || norm(x.title).includes(query); });
+    if (!list.length) return '<div class="note-card">Không tìm thấy chủ đề phù hợp.</div>';
+    return list.map(function (x, i) {
+      const tags = kind === 'p2' ? '<span class="tc-tag orange">1 tranh</span><span class="tc-tag">3 câu · có bài mẫu</span>' : '<span class="tc-tag orange">2 tranh</span><span class="tc-tag">3 câu · có bài mẫu</span>';
+      return listCardHtml('#/speaking/' + kind + '/' + x.slug, kind === 'p2' ? '🖼️' : '⚖️', x.title, '', tags);
+    }).join('');
+  }
+  function viewSpeakingPicList(kind) {
+    const isP2 = kind === 'p2';
+    const arr = isP2 ? (SWDATA.speakingP2 || []) : (SWDATA.speakingP3 || []);
+    return topbar({ back: '#/speaking', kicker: 'Speaking · ' + (isP2 ? 'Part 2' : 'Part 3'), title: isP2 ? 'Mô tả 1 tranh' : 'So sánh 2 tranh', orange: true })
+      + '<div class="tab-head" style="padding-top:8px"><p>' + (isP2 ? '51 chủ đề mô tả tranh trên web: ảnh + 3 câu hỏi + khung trả lời + bài mẫu.' : '47 cặp tranh so sánh trên web: 2 ảnh + 3 câu hỏi + khung so sánh + bài mẫu.') + ' Tự nói theo khung trước rồi mới mở bài mẫu.</p></div>'
+      + '<div class="sol-search" style="margin-top:10px"><div class="search-box"><input id="spPicSearch" type="search" placeholder="Tìm chủ đề: gia đình, văn phòng, biển..." autocomplete="off"></div></div>'
+      + '<div class="wrap-pad"><div class="topic-list" id="spPicList">' + speakingPicListHtml(kind, '') + '</div>'
+      + '<a class="btn ghost wide" href="#/speaking/frames">← Khung mẫu Part ' + (isP2 ? '2' : '3') + '</a></div><div style="height:18px"></div>';
+  }
+  function wireSpeakingPicList(kind) {
+    const input = document.getElementById('spPicSearch');
+    const list = document.getElementById('spPicList');
+    if (!input || !list) return;
+    input.addEventListener('input', function () { list.innerHTML = speakingPicListHtml(kind, input.value); });
+  }
+  function viewSpeakingPicDetail(kind, slug) {
+    const isP2 = kind === 'p2';
+    const arr = isP2 ? (SWDATA.speakingP2 || []) : (SWDATA.speakingP3 || []);
+    const x = arr.find(function (it) { return it.slug === slug; });
+    if (!x) return viewSpeakingPicList(kind);
+    const pics = isP2
+      ? '<div class="pic-wrap"><img loading="lazy" src="' + esc(x.img) + '" alt="' + esc(x.title) + '"><div class="pic-topic">' + esc(x.title) + '</div></div>'
+      : '<div class="pic-two"><div class="pic-wrap"><img loading="lazy" src="' + esc(x.img1) + '" alt="Tranh 1"></div><div class="pic-wrap"><img loading="lazy" src="' + esc(x.img2) + '" alt="Tranh 2"></div></div><div class="pic-topic">' + esc(x.title) + '</div>';
+    const qs = (x.questions || []).map(function (q, i) {
+      const kw = q.keywords ? '<div class="keywords">' + keywordPills(q.keywords) + '</div>' : '';
+      const guide = q.guide ? '<details class="mini-acc"><summary>Khung trả lời web gợi ý</summary><div class="ma-body">' + esc(q.guide) + '</div></details>' : '';
+      const ans = '<details class="mini-acc"><summary>Xem bài mẫu web</summary><div class="ma-body">' + esc(q.answer) + '</div></details>';
+      return '<div class="q-block"><div class="qb-q">' + (i + 1) + '. ' + esc(q.q) + '</div>' + (q.vi ? '<div class="qb-vi">' + esc(q.vi) + '</div>' : '') + kw + guide + ans + '</div>';
+    }).join('');
+    return topbar({ back: '#/speaking/' + kind, kicker: 'Speaking · ' + (isP2 ? 'Part 2' : 'Part 3'), title: x.title, orange: true })
+      + '<div class="wrap-pad">' + pics
+      + '<div class="note-card">Tự nói theo khung trước (ghi âm bằng điện thoại nếu được), rồi mới mở <strong>Khung gợi ý</strong> và <strong>Bài mẫu web</strong> để so sánh.</div>'
+      + qs + '<a class="btn ghost wide" href="#/speaking/' + kind + '">← Danh sách chủ đề</a></div><div style="height:18px"></div>';
+  }
+
+  /* ---------- SPEAKING P4 ---------- */
+  function speakingP4ListHtml(q) {
+    const query = norm(q || '');
+    const list = (SWDATA.speakingP4 || []).filter(function (x) { return !query || norm(x.title).includes(query); });
+    if (!list.length) return '<div class="note-card">Không tìm thấy chủ đề phù hợp.</div>';
+    return list.map(function (x) {
+      const tags = '<span class="tc-tag">3 câu hỏi</span><span class="tc-tag orange">bài mẫu web</span>' + (x.combined ? '<span class="tc-tag warn">' + esc(x.combined) + '</span>' : '');
+      return listCardHtml('#/speaking/p4/' + x.slug, '🎤', x.title, '', tags);
+    }).join('');
+  }
+  function viewSpeakingP4List() {
+    const combined = (SWDATA.speakingP4Combined || []).map(function (x, i) {
+      return listCardHtml('#/speaking/p4/combined-' + (i + 1), '🧩', x.title, '', '<span class="tc-tag warn">đề gộp · bài mẫu dài</span>');
+    }).join('');
+    return topbar({ back: '#/speaking', kicker: 'Speaking · Part 4', title: '58 topic trải nghiệm', orange: true })
+      + '<div class="tab-head" style="padding-top:8px"><p>Mỗi topic có 3 câu hỏi Part 4 + bài mẫu web. Dùng chung khung: mở đầu → bối cảnh → khó khăn/cảm xúc → hành động → kết quả → bài học.</p></div>'
+      + '<div class="sol-search" style="margin-top:10px"><div class="search-box"><input id="spP4Search" type="search" placeholder="Tìm topic: thành tựu, thử thách, teamwork..." autocomplete="off"></div></div>'
+      + '<div class="wrap-pad"><div class="topic-list" id="spP4List">' + speakingP4ListHtml('') + '</div>'
+      + '<div class="group-label">6 đề gộp web — bài mẫu dài</div><div class="topic-list">' + combined + '</div>'
+      + '<a class="btn ghost wide" href="#/speaking/frames">← Khung Part 4 + câu thần chú</a></div><div style="height:18px"></div>';
+  }
+  function wireSpeakingP4List() {
+    const input = document.getElementById('spP4Search');
+    const list = document.getElementById('spP4List');
+    if (!input || !list) return;
+    input.addEventListener('input', function () { list.innerHTML = speakingP4ListHtml(input.value); });
+  }
+  function viewSpeakingP4Detail(slug) {
+    if (slug.indexOf('combined-') === 0) {
+      const idx = Number(slug.split('-')[1]) - 1;
+      const x = (SWDATA.speakingP4Combined || [])[idx];
+      if (!x) return viewSpeakingP4List();
+      return topbar({ back: '#/speaking/p4', kicker: 'Speaking · Đề gộp', title: x.title, orange: true })
+        + '<div class="wrap-pad"><div class="note-card reading">Đề gộp = nhiều câu hỏi xoay quanh cùng một câu chuyện. Học cách <strong>tái sử dụng 1 câu chuyện</strong> cho nhiều câu hỏi.</div>'
+        + '<div class="card"><h3 class="subhead">Bài mẫu web</h3><div class="sample-answer" style="white-space:pre-wrap">' + esc(x.sample) + '</div></div>'
+        + '<a class="btn ghost wide" href="#/speaking/p4">← Danh sách Part 4</a></div><div style="height:18px"></div>';
+    }
+    const x = (SWDATA.speakingP4 || []).find(function (it) { return it.slug === slug; });
+    if (!x) return viewSpeakingP4List();
+    const prompts = (x.prompts || []).map(function (p, i) {
+      return '<div class="q-block"><div class="qb-q">' + (i + 1) + '. ' + esc(p.prompt) + '</div><div class="qb-vi">Gợi ý nằm ở đoạn ' + esc(String(p.paragraph || (i + 1))) + ' của bài mẫu</div></div>';
+    }).join('');
+    return topbar({ back: '#/speaking/p4', kicker: 'Speaking · Part 4', title: x.title, orange: true })
+      + '<div class="wrap-pad">'
+      + '<div class="note-card">Tự trả lời 3 câu hỏi sau trong 1 mạch (đọc cả 3 câu một lần), dùng khung 6 đoạn. Sau đó mới mở bài mẫu.</div>'
+      + prompts
+      + '<details class="acc" style="margin-top:2px"><summary>Xem bài mẫu web + cách chia đoạn</summary><div class="acc-body"><div class="sample-answer" style="margin:0;white-space:pre-wrap">' + esc(x.sample) + '</div></div></details>'
+      + '<a class="btn orange wide" href="#/speaking/frames">🧠 Ôn khung & câu thần chú</a>'
+      + '<a class="btn ghost wide" href="#/speaking/p4">← Danh sách 58 topic</a></div><div style="height:18px"></div>';
+  }
+
+  /* ---------- wiring for new sections ---------- */
+  function wireWriting(r) {
+    if (!r) return;
+    if (r.slug === 'solutions') wireWritingSolutions();
+    else if (r.slug === 'part1') wireWritingPart1();
+    else if (r.slug === 'sets') wireWritingSets();
+  }
+  function wireSpeaking(r) {
+    if (!r) return;
+    if (r.slug === 'p2') { if (r.sub) {} else wireSpeakingPicList('p2'); }
+    else if (r.slug === 'p3') { if (r.sub) {} else wireSpeakingPicList('p3'); }
+    else if (r.slug === 'p4') { if (!r.sub) wireSpeakingP4List(); }
   }
 
   /* ---------------- boot ---------------- */

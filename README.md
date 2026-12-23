@@ -23,3 +23,9 @@ python3 -m http.server 8080
 
 ## Deploy
 Static site — deploy trực tiếp lên Vercel (không cần build).
+
+## Bản cập nhật v3 — Speaking + Writing
+- **Writing**: chiến thuật làm bài, khung email Q4.1/Q4.2 (tích cực/tiêu cực), **76 mẫu câu solution chia 19 nhóm**, 4 combo 3-solution, 104 câu Part 1 kèm trả lời mẫu, Part 2/3 mẫu câu, thư viện **42 đề Writing web** đủ 4 part kèm bài mẫu.
+- **Speaking**: khung Part 2/3/4 (bản đầy đủ + rút gọn), 4 câu cảm xúc + câu thần chú, 28 câu Part 1, thư viện **51 tranh Part 2**, **47 cặp tranh Part 3**, **58 topic Part 4 + 6 đề gộp** kèm bài mẫu web.
+- **Cheat sheet Reading P5**: bổ sung **bản từ khóa cô giáo** cho 8 topic cô đã ghi thứ tự (7 cũ + Film Critics), 5 topic mới dùng heading web.
+- Thêm 13 thẻ ghi nhớ mới (từ khóa cô, solution, email, speaking).

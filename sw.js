@@ -1,11 +1,13 @@
 /* Aptis B2 mobile — offline app shell */
-const CACHE = 'aptis-b2-shell-v2';
+const CACHE = 'aptis-b2-shell-v3';
 const SHELL = [
   './',
   './index.html',
   './styles.css',
   './app.js',
   './data.js',
+  './data-sw.js',
+  './content-sw.js',
   './manifest.webmanifest',
   './favicon.png',
   './icon-192.png',
