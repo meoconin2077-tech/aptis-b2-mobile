@@ -189,6 +189,7 @@
       return;
     }
 
+    stopAudio();
     document.body.classList.toggle('topic-page', isTopic);
     document.body.classList.toggle('tab-page', !isTopic);
     app.innerHTML = html;
@@ -223,9 +224,11 @@
     const pct = st.total ? Math.round(st.done / st.total * 100) : 0;
     return '<div class="progress-row"><div class="track"><i style="width:' + pct + '%"></i></div><span class="num">' + st.done + '/' + st.total + ' · ' + pct + '%</span></div>';
   }
+  let sharedAudio = null;
+  let activePlayer = null;
+
   function playerHtml(src, label) {
     return '<div class="player" data-src="' + esc(src) + '">'
-      + '<audio preload="metadata" playsinline src="' + esc(src) + '"></audio>'
       + '<button type="button" class="p-play" aria-label="Phát audio">▶</button>'
       + '<div class="p-mid"><div class="p-top"><span class="p-label">' + esc(label || 'Audio bài nghe') + '</span><span class="p-time">0:00</span></div>'
       + '<input class="p-seek" type="range" min="0" max="100" value="0" step="0.1" aria-label="Tiến độ audio">'
@@ -234,54 +237,121 @@
       + '<button type="button" class="p-back" aria-label="Lùi 5 giây">↺5</button>'
       + '</div>';
   }
+  function setPlayerStatus(p, msg) {
+    const status = p && p.querySelector('.p-status');
+    if (!status) return;
+    if (!msg) { status.classList.remove('show'); status.textContent = ''; return; }
+    status.textContent = msg; status.classList.add('show');
+  }
+  function getSharedAudio() {
+    if (sharedAudio) return sharedAudio;
+    const audio = new Audio();
+    audio.preload = 'metadata';
+    audio.setAttribute('playsinline', '');
+    audio.style.display = 'none';
+    document.body.appendChild(audio);
+    audio.addEventListener('play', () => {
+      if (!activePlayer) return;
+      const b = activePlayer.querySelector('.p-play'); if (b) b.textContent = '⏸';
+      setPlayerStatus(activePlayer, '');
+    });
+    audio.addEventListener('pause', () => {
+      if (!activePlayer) return;
+      const b = activePlayer.querySelector('.p-play'); if (b) b.textContent = '▶';
+    });
+    audio.addEventListener('ended', () => {
+      if (!activePlayer) return;
+      const b = activePlayer.querySelector('.p-play'); if (b) b.textContent = '▶';
+      const sk = activePlayer.querySelector('.p-seek'); if (sk) sk.value = '100';
+    });
+    audio.addEventListener('loadedmetadata', () => {
+      if (!activePlayer) return;
+      const t = activePlayer.querySelector('.p-time'); if (t) t.textContent = '0:00 / ' + fmtTime(audio.duration);
+    });
+    audio.addEventListener('timeupdate', () => {
+      if (!activePlayer) return;
+      const t = activePlayer.querySelector('.p-time'); if (t) t.textContent = fmtTime(audio.currentTime) + ' / ' + fmtTime(audio.duration);
+      const sk = activePlayer.querySelector('.p-seek');
+      if (sk && !activePlayer._seeking && isFinite(audio.duration) && audio.duration > 0) sk.value = String(audio.currentTime / audio.duration * 100);
+    });
+    audio.addEventListener('error', () => {
+      if (activePlayer) setPlayerStatus(activePlayer, 'Không tải được audio — kiểm tra mạng rồi thử lại.');
+    });
+    sharedAudio = audio;
+    return audio;
+  }
+  function stopAudio() {
+    if (activePlayer) {
+      const b = activePlayer.querySelector('.p-play'); if (b) b.textContent = '▶';
+      activePlayer = null;
+    }
+    if (sharedAudio) {
+      try {
+        sharedAudio.pause();
+        sharedAudio._loadedSrc = null;
+        sharedAudio.removeAttribute('src');
+        sharedAudio.load();
+      } catch (e) {}
+    }
+  }
+  function activatePlayer(p) {
+    const audio = getSharedAudio();
+    if (activePlayer && activePlayer !== p) {
+      const oldBtn = activePlayer.querySelector('.p-play'); if (oldBtn) oldBtn.textContent = '▶';
+      setPlayerStatus(activePlayer, '');
+    }
+    const src = p.dataset.src || '';
+    if (audio._loadedSrc !== src) {
+      activePlayer = null;
+      try { audio.pause(); } catch (e) {}
+      audio._loadedSrc = src;
+      audio.src = src;
+      audio.load();
+      p._seeking = false;
+      const sk = p.querySelector('.p-seek'); if (sk) sk.value = '0';
+      const t = p.querySelector('.p-time'); if (t) t.textContent = '0:00';
+    }
+    activePlayer = p;
+    audio.playbackRate = p._speed || 1;
+    return audio;
+  }
   function wirePlayers(root) {
     const players = Array.prototype.slice.call(root.querySelectorAll('.player'));
     players.forEach(p => {
       if (p.dataset.wired) return;
       p.dataset.wired = '1';
-      const audio = p.querySelector('audio');
       const playBtn = p.querySelector('.p-play');
-      const timeEl = p.querySelector('.p-time');
       const seek = p.querySelector('.p-seek');
       const speedBtn = p.querySelector('.p-speed');
       const backBtn = p.querySelector('.p-back');
-      const status = p.querySelector('.p-status');
       const speeds = [0.75, 1, 1.25, 1.5];
-      let si = 1;
-      let seeking = false;
-
-      function setStatus(msg) {
-        if (!msg) { status.classList.remove('show'); status.textContent = ''; return; }
-        status.textContent = msg; status.classList.add('show');
-      }
+      p._speed = 1;
+      p._seeking = false;
       playBtn.addEventListener('click', async () => {
-        document.querySelectorAll('audio').forEach(a => { if (a !== audio && !a.paused) a.pause(); });
-        if (audio.paused) {
-          try { await audio.play(); } catch (e) { setStatus('Không phát được audio — kiểm tra mạng rồi thử lại.'); }
-        } else audio.pause();
+        const audio = activatePlayer(p);
+        if (!audio.paused) { audio.pause(); return; }
+        try { await audio.play(); }
+        catch (e) { setPlayerStatus(p, 'Không phát được audio — kiểm tra mạng rồi thử lại.'); }
       });
-      audio.addEventListener('play', () => { playBtn.textContent = '⏸'; setStatus(''); });
-      audio.addEventListener('pause', () => { playBtn.textContent = '▶'; });
-      audio.addEventListener('ended', () => { playBtn.textContent = '▶'; seek.value = '100'; });
-      audio.addEventListener('loadedmetadata', () => { timeEl.textContent = '0:00 / ' + fmtTime(audio.duration); });
-      audio.addEventListener('timeupdate', () => {
-        timeEl.textContent = fmtTime(audio.currentTime) + ' / ' + fmtTime(audio.duration);
-        if (!seeking && isFinite(audio.duration) && audio.duration > 0) seek.value = String(audio.currentTime / audio.duration * 100);
-      });
-      audio.addEventListener('error', () => { setStatus('Không tải được audio — kiểm tra mạng rồi thử lại.'); });
-      seek.addEventListener('input', () => { seeking = true; });
+      seek.addEventListener('input', () => { if (activePlayer === p) p._seeking = true; });
       const commitSeek = () => {
+        if (activePlayer !== p) return;
+        const audio = getSharedAudio();
         if (isFinite(audio.duration) && audio.duration > 0) audio.currentTime = Number(seek.value) / 100 * audio.duration;
-        seeking = false;
+        p._seeking = false;
       };
       seek.addEventListener('change', commitSeek);
       seek.addEventListener('touchend', commitSeek);
       speedBtn.addEventListener('click', () => {
-        si = (si + 1) % speeds.length;
-        audio.playbackRate = speeds[si];
-        speedBtn.textContent = speeds[si] + '×';
+        let si = speeds.indexOf(p._speed);
+        if (si < 0) si = 1;
+        p._speed = speeds[(si + 1) % speeds.length];
+        speedBtn.textContent = p._speed + '×';
+        if (activePlayer === p) getSharedAudio().playbackRate = p._speed;
       });
       backBtn.addEventListener('click', () => {
+        if (activePlayer !== p) return;
+        const audio = getSharedAudio();
         audio.currentTime = Math.max(0, (audio.currentTime || 0) - 5);
       });
     });

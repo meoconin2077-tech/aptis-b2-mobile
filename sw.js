@@ -1,5 +1,5 @@
 /* Aptis B2 mobile — offline app shell */
-const CACHE = 'aptis-b2-shell-v4';
+const CACHE = 'aptis-b2-shell-v5';
 const SHELL = [
   './',
   './index.html',

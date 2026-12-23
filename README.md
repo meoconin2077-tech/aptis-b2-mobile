@@ -33,3 +33,7 @@ Static site — deploy trực tiếp lên Vercel (không cần build).
 ## Bản cập nhật v4 — Listening P3 mẹo cô giáo
 - Thêm trang **Mẹo cô giáo Q15** (nguyên văn Word `LR cho các bạn B2 New (21.12.26).docx`): đủ 17 topic dạng thơ/cách đọc dễ nhớ (Bố Win bừa bộn, Win Bảo Mẹ bán ruộng, Mẹ Win Bừa Bộn…), nhóm nam nói trước & nữ nói trước, quy ước 0/1/2.
 - Trang từng topic Listening P3, cheat sheet và thẻ ghi nhớ chỉ dùng **mẹo cô giáo nguyên văn** (bỏ bảng mẹo web cũ).
+
+## Bản cập nhật v5 — sửa lỗi audio sau 4 bài
+- Dùng **1 phần tử audio dùng chung** cho toàn app (không render nhiều thẻ `<audio>` trên trang Listening P1 11 câu hay khi chuyển bài).
+- Tự động dừng/nhả audio khi chuyển trang để tránh chạm giới hạn media của Chrome Android (thường 4 phần tử) → các bài sau vẫn có tiếng.
