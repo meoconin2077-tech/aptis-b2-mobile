@@ -11,7 +11,7 @@
     p5:  { name: 'Reading P5',    sub: 'Ghép heading',        icon: 'P5', color: 'reading',   kind: 'reading',   desc: 'Đúng 13 topic cô giao (6 mới + 7 cũ). Web chỉ có 7 heading — đề thi thật có thêm 1 heading nhiễu, gặp heading lạ thì loại.' },
     r23: { name: 'Reading P2+3',  sub: 'Sắp xếp câu',         icon: 'P2', color: 'reading',   kind: 'reading',   desc: 'Đúng 12 topic cô giao. Mỗi câu: câu 0 cố định + xếp 5 câu còn lại theo thứ tự.' },
     r4:  { name: 'Reading P4',    sub: 'Ghép ý kiến',         icon: 'P4', color: 'reading',   kind: 'reading',   desc: 'Đúng 6 nhóm cô giao = 8 biến thể. Quy tắc: 7 câu = 3 cặp + 1 câu lẻ.' },
-    l3:  { name: 'Listening P3',  sub: 'Ý kiến M/W/B',        icon: 'P3', color: 'listening', kind: 'listening', desc: 'Đủ 17 topic + Bảng Mẹo Nhớ 2 giọng (đảo M↔W). Audio phát trực tiếp từ web.' },
+    l3:  { name: 'Listening P3',  sub: 'Ý kiến M/W/B',        icon: 'P3', color: 'listening', kind: 'listening', desc: 'Đủ 17 topic + Mẹo cô giáo Q15 nguyên văn Word (thơ/cách đọc dễ nhớ của cô). Audio phát trực tiếp từ web.' },
     l2:  { name: 'Listening P2',  sub: 'Ghép người nói',      icon: 'P2', color: 'listening', kind: 'listening', desc: 'Đúng 8 topic cô giao. Nghe 4 người nói và chọn 1 trong 6 ý kiến.' },
     l4:  { name: 'Listening P4',  sub: 'Đoạn dài Q16–17',     icon: 'P4', color: 'listening', kind: 'listening', desc: 'Đủ 71 topic web. Ưu tiên quét 25 topic đầu; phần còn lại mở khi còn giờ.' },
     p1:  { name: 'Listening P1',  sub: 'Mẹo cô cho',          icon: 'P1', color: 'warn',      kind: 'listening', desc: 'P1 không chia chủ đề (399 câu trên web). Đây là 11 câu khớp mẹo cô: “theatre”, giờ hẹn 5:30 / 6:30 / 7:30.' }
@@ -170,6 +170,8 @@
     } else if (DATA[r.section]) {
       if (r.section === 'p1') {
         html = viewP1();
+      } else if (r.section === 'l3' && r.slug === 'meo-co-giao') {
+        html = viewL3Teacher();
       } else if (r.slug) {
         const item = findItem(r.section, r.slug);
         if (item) {
@@ -431,12 +433,12 @@
       + '<a class="quick-link hot" href="#/writing/solutions"><span class="ql-ico">🧩</span><span>76 mẫu solution<span class="ql-sub">Viết email Q4.2</span></span></a>'
       + '<a class="quick-link" href="#/speaking/frames"><span class="ql-ico">🎤</span><span>Khung Speaking<span class="ql-sub">P2 · P3 · P4 + thần chú</span></span></a>'
       + '<a class="quick-link" href="#/cards"><span class="ql-ico">🎴</span><span>Thẻ ghi nhớ<span class="ql-sub">Ôn nhanh trước thi</span></span></a>'
-      + '<a class="quick-link" href="#/cheat"><span class="ql-ico">📌</span><span>Cheat sheet<span class="ql-sub">P5 cô giáo + mã P3</span></span></a>'
+      + '<a class="quick-link" href="#/cheat"><span class="ql-ico">📌</span><span>Cheat sheet<span class="ql-sub">P5 + Listening P3 cô giáo</span></span></a>'
       + '</div>'
       + '</section>'
       + '<div class="section-heading"><h2>Chọn kỹ năng</h2><span>Đã master ' + totalStats().done + '/' + totalStats().total + ' topic Đọc &amp; Nghe</span></div>'
       + '<div class="sec-grid">' + swCards + cards + '</div>'
-      + '<div class="home-note"><strong>Mẹo dùng nhanh:</strong> bấm từng topic để làm ngay; nút <strong>☆ Master</strong> lưu tiến độ trên máy. Cài app qua nút <strong>⬇ Cài app</strong> (hoặc Chrome ⋮ → Thêm vào màn hình chính) để học như app thật, kể cả khi mất mạng (audio cần mạng).<br><br><strong>Mới:</strong> tab <strong>Viết</strong> có 76 mẫu câu solution + khung email + 42 đề web; tab <strong>Nói</strong> có khung Part 2/3/4, câu thần chú và thư viện mẫu web; <strong>Cheat sheet P5</strong> đã thêm bản từ khóa cô giáo.</div>';
+      + '<div class="home-note"><strong>Mẹo dùng nhanh:</strong> bấm từng topic để làm ngay; nút <strong>☆ Master</strong> lưu tiến độ trên máy. Cài app qua nút <strong>⬇ Cài app</strong> (hoặc Chrome ⋮ → Thêm vào màn hình chính) để học như app thật, kể cả khi mất mạng (audio cần mạng).<br><br><strong>Mới:</strong> tab <strong>Viết</strong> có 76 mẫu câu solution + khung email + 42 đề web; tab <strong>Nói</strong> có khung Part 2/3/4, câu thần chú và thư viện mẫu web; <strong>Cheat sheet</strong> đã thêm từ khóa P5 + mẹo Listening P3 nguyên văn Word của cô.</div>';
   }
   function wireHome() { wireInstallButtons(); }
 
@@ -472,9 +474,11 @@
     } else if (sec === 'r23') {
       body = '<div class="topic-list">' + items.map((it, i) => topicCard(sec, it, i + 1, '<span class="tc-tag blue">' + (it.part === 'part3' ? 'Part 3' : 'Part 2') + '</span><span class="tc-tag">Câu 0 + 5 câu</span>')).join('') + '</div>';
     } else if (sec === 'l3') {
-      body = '<div class="topic-list">' + items.map((it, i) => {
-        const mn = it.mnemonic;
-        return topicCard(sec, it, i + 1, '<span class="tc-tag orange">Nữ ' + esc(mn.nuCode) + '</span><span class="tc-tag orange">Nam ' + esc(mn.namCode) + '</span>' + (it.note ? '<span class="tc-tag warn">nhiều phiên bản</span>' : ''));
+      const banner = '<a class="teacher-banner" href="#/l3/meo-co-giao"><span class="tb-ico">📖</span><div class="tb-main"><strong>Mẹo cô giáo Q15 — nguyên văn Word (21.12.26)</strong><span>17 topic · thơ / cách đọc dễ nhớ của cô · nam nói trước &amp; nữ nói trước</span></div><span class="tb-arrow">›</span></a>';
+      body = banner + '<div class="topic-list">' + items.map((it, i) => {
+        const t = teacherL3Topic(it.slug);
+        const tags = '<span class="tc-tag orange">Mẹo cô</span>' + (t ? '<span class="tc-tag' + (t.group === 'female' ? ' warn' : '') + '">' + (t.group === 'female' ? 'Nữ nói trước' : 'Nam nói trước') + '</span>' : '');
+        return topicCard(sec, it, i + 1, tags);
       }).join('') + '</div>';
     } else if (sec === 'l2') {
       body = '<div class="topic-list">' + items.map((it, i) => topicCard(sec, it, i + 1, '<span class="tc-tag orange">4 người nói</span><span class="tc-tag">6 ý kiến</span>')).join('') + '</div>';
@@ -834,6 +838,23 @@
   }
 
   /* =========================================================
+     LISTENING P3 — MẸO CÔ GIÁO (NGUYÊN VĂN WORD)
+  ========================================================= */
+  function viewL3Teacher() {
+    const T = CONTENT.teacherListeningP3 || {};
+    return topbar({ back: '#/l3', kicker: 'Listening P3 · Question 15', title: 'Mẹo cô giáo (nguyên văn Word)', orange: true })
+      + '<div class="section-top"><h1>Mẹo cô giáo Q15 <span style="color:var(--muted);font-weight:600;font-size:15px">— nguyên văn Word</span></h1>'
+      + '<p class="desc">Chép nguyên văn từ <strong>' + esc(T.source || '') + '</strong> — không sửa từ ngữ, không diễn giải lại.</p>'
+      + '<div class="note-card warn"><strong>Cô ghi:</strong> ' + esc(T.intro || '') + '<br><strong>Mã cô quy ước:</strong> ' + (T.legend || []).map(esc).join(' · ') + '</div></div>'
+      + '<div class="topic-list-wrap">'
+      + (T.maleTopics || []).map(function (t) { return teacherL3TopicCard(t); }).join('')
+      + '<div class="group-label">' + esc(T.femaleIntro || '') + '</div>'
+      + (T.femaleTopics || []).map(function (t) { return teacherL3TopicCard(t); }).join('')
+      + '<div class="note-card" style="margin-top:10px;font-size:11.8px">Nguồn: <strong>' + esc(T.source || '') + '</strong>. Bấm “Luyện topic” để mở bài nghe tương ứng.</div>'
+      + '</div><div style="height:18px"></div>';
+  }
+
+  /* =========================================================
      LISTENING P3 — OPINION MATCH
   ========================================================= */
   const PILL = { Man: 'M', Woman: 'W', Both: 'B' };
@@ -841,7 +862,7 @@
     return '<span class="ans-pills">' + (arr || []).map(x => '<span class="ap ' + PILL[x] + '">' + PILL[x] + '</span>').join('') + '</span>';
   }
   function l3Body(item) {
-    const mn = item.mnemonic;
+    const teacher = teacherL3Topic(item.slug);
     const rows = item.questions.map((q, i) => {
       const clean = String(q).replace(/^\s*\d+\.\s*/, '');
       const btns = '<button type="button" class="ans-btn" data-q="' + i + '" data-val="Man">Man (M)</button>'
@@ -849,11 +870,13 @@
         + '<button type="button" class="ans-btn" data-q="' + i + '" data-val="Both">Both (B)</button>';
       return '<div class="q-card" data-i="' + i + '"><div class="q-text"><span class="q-n">' + (i + 1) + '.</span>' + esc(clean) + '</div><div class="answers-row">' + btns + '</div><div class="q-fb" data-fb="' + i + '"></div></div>';
     }).join('');
-    const mnHtml = '<div class="mnemonic"><div class="mnemonic-title">🧠 Bảng Mẹo Nhớ — ' + esc(mn.topic) + '</div>'
-      + '<div class="mnemonic-sub">' + esc(mn.topicVi) + ' · Mã: <strong>0 = Both · 1 = Man · 2 = Woman</strong> · Audio web khớp: <strong>' + esc(mn.audioVoice) + '</strong></div>'
-      + '<div class="code-row' + (mn.audioVoice === 'Giọng Nữ' ? ' hl' : '') + '"><div class="code-row-head"><span class="voice-badge' + (mn.audioVoice === 'Giọng Nữ' ? ' on' : '') + '">Giọng Nữ</span><span class="code-badge">' + esc(mn.nuCode) + '</span>' + pills(mn.nuAnswers) + (mn.audioVoice === 'Giọng Nữ' ? '<span class="voice-badge on">Audio này</span>' : '') + '</div><div class="code-lyric">' + esc(mn.lyrics) + '</div></div>'
-      + '<div class="code-row' + (mn.audioVoice === 'Giọng Nam' ? ' hl' : '') + '"><div class="code-row-head"><span class="voice-badge' + (mn.audioVoice === 'Giọng Nam' ? ' on' : '') + '">Giọng Nam</span><span class="code-badge">' + esc(mn.namCode) + '</span>' + pills(mn.namAnswers) + (mn.audioVoice === 'Giọng Nam' ? '<span class="voice-badge on">Audio này</span>' : '') + '</div><div class="code-lyric">Đảo M↔W so với bản Nữ' + (mn.audioVoice === 'Khác' ? ' · Audio web hiện tại khác cả 2 bản — ưu tiên mã trong bảng' : '') + '</div></div>'
-      + '</div>';
+    const mnHtml = teacher
+      ? '<div class="mnemonic teacher-mnemonic"><div class="mnemonic-title">📖 Mẹo cô giáo — nguyên văn Word</div>'
+        + '<div class="mnemonic-sub">' + (teacher.group === 'female' ? esc(TL3.femaleIntro || '') : esc(TL3.intro || '')) + '</div>'
+        + '<div class="teacher-quote">' + teacherL3LinesHtml(teacher) + '</div>'
+        + '<div class="teacher-rule"><strong>Mã cô quy ước:</strong> ' + (TL3.legend || []).map(esc).join(' · ') + '</div>'
+        + '<div class="tc-tags" style="margin-top:8px"><a class="tc-tag warn" href="#/l3/meo-co-giao" style="text-decoration:none">Xem toàn bộ 17 mẹo cô →</a></div></div>'
+      : '<div class="note-card">Cô chưa ghi mẹo riêng cho topic này trong Word.</div>';
     return (item.note ? '<div class="note-card warn">⚠️ ' + esc(item.note) + '</div>' : '')
       + playerHtml(item.audioUrl, 'Audio · ' + item.title)
       + (item.description ? '<p class="note-card">' + esc(item.description) + '</p>' : '')
@@ -889,7 +912,7 @@
         else { if (!firstBad) firstBad = c; fb(i, '✗ Đáp án: <strong>' + ans + '</strong>', 'bad'); }
       });
       if (correct === 4) { showDock('✓ Đúng 4/4 — xong topic này!', 'ok'); buzz(25); }
-      else { showDock('Đúng <strong>' + correct + '/4</strong> — đối chiếu mã Nữ/Nam ở Bảng Mẹo Nhớ bên dưới rồi Làm lại nhé.', 'bad'); markAttn(firstBad); scrollToEl(firstBad); }
+      else { showDock('Đúng <strong>' + correct + '/4</strong> — đối chiếu mẹo cô giáo bên dưới rồi Làm lại nhé.', 'bad'); markAttn(firstBad); scrollToEl(firstBad); }
     });
     document.getElementById('dockReveal').addEventListener('click', () => {
       item.questions.forEach((_, i) => {
@@ -1056,13 +1079,21 @@
       });
     });
     DATA.l3.items.forEach(it => {
-      const mn = it.mnemonic;
+      const t = teacherL3Topic(it.slug);
+      if (!t) return;
       deck.push({
-        tag: 'P3 · Mã 4 chữ', cls: 'orange', q: it.title + ' — mã giọng Nữ / Nam?',
-        a: '<div class="code-row hl"><div class="code-row-head"><span class="voice-badge on">Nữ</span><span class="code-badge">' + esc(mn.nuCode) + '</span>' + pills(mn.nuAnswers) + '</div></div>'
-          + '<div class="code-row"><div class="code-row-head"><span class="voice-badge">Nam</span><span class="code-badge">' + esc(mn.namCode) + '</span>' + pills(mn.namAnswers) + '</div></div>'
+        tag: 'P3 · Mẹo cô', cls: 'orange', q: it.title + ' — mẹo cô giáo (nguyên văn Word)?',
+        a: '<div class="teacher-quote" style="font-size:12.8px">' + teacherL3LinesHtml(t) + '</div>'
+          + (t.group === 'female' ? '<div class="teacher-rule">' + esc((CONTENT.teacherListeningP3 || {}).femaleIntro || '') + '</div>' : '')
       });
     });
+    const tl3 = CONTENT.teacherListeningP3 || {};
+    if (tl3.intro) {
+      deck.push({
+        tag: 'P3 · Luật cô', cls: 'orange', q: 'Mẹo cô Listening Q15 — quy luật đổi M/W và mã 0/1/2?',
+        a: '<div class="teacher-quote" style="font-size:12.8px">' + esc(tl3.intro) + '</div><div class="teacher-rule">' + (tl3.legend || []).map(esc).join(' · ') + '</div>'
+      });
+    }
     DATA.l2.items.forEach(it => {
       deck.push({
         tag: 'L2 · Đáp án nhanh', cls: 'orange', q: it.title + ' — 4 người nói chọn gì?',
@@ -1157,10 +1188,15 @@
         + '<div class="note-card" style="margin:0 0 8px;padding:8px 10px;font-size:11.5px">Cô chưa ghi thứ tự trong file — học 7 heading web dưới đây (đề thật vẫn có thêm 1 heading nhiễu).</div>'
         + webOrder(it) + '</div></details>';
     }).join('');
-    const p3 = '<div class="code-mini-grid">' + DATA.l3.items.map(function (it) {
-      const mn = it.mnemonic;
-      return '<div class="code-mini"><div class="cm-t">' + esc(it.title) + '</div><div class="cm-c">Nữ ' + esc(mn.nuCode) + '</div><div class="cm-c">Nam ' + esc(mn.namCode) + '</div><div class="cm-sub">' + esc(mn.nuText) + '</div></div>';
-    }).join('') + '</div>';
+    const t3 = CONTENT.teacherListeningP3 || {};
+    const p3line = function (t) { return '<div class="teacher-cheat-line">' + (t.lines || []).map(esc).join('<br>') + '</div>'; };
+    const p3 = '<details class="cheat-topic teacher-p5"><summary><span class="teacher-tag co">CÔ GIÁO</span><span class="ct-title">Mẹo cô Q15 — nguyên văn Word (17 topic)</span></summary><div class="ct-body">'
+      + '<div class="note-card warn" style="margin:0 0 8px;padding:8px 10px;font-size:11.5px">' + esc(t3.intro || '') + '<br><strong>Mã cô:</strong> ' + (t3.legend || []).map(esc).join(' · ') + '</div>'
+      + (t3.maleTopics || []).map(p3line).join('')
+      + '<div class="group-label" style="margin:8px 0 4px">' + esc(t3.femaleIntro || '') + '</div>'
+      + (t3.femaleTopics || []).map(p3line).join('')
+      + '<div class="tc-tags" style="margin-top:8px"><a class="tc-tag warn" href="#/l3/meo-co-giao" style="text-decoration:none">Mở trang mẹo cô P3 →</a></div>'
+      + '</div></details>';
     const l2 = DATA.l2.items.map(function (it) {
       return '<details class="cheat-topic"><summary>' + esc(it.title) + '</summary><div class="ct-body"><div class="cheat-key-list">'
         + it.speakers.map(function (sp) { return '<div class="cheat-key-item"><span class="ck-label">' + esc(sp.label) + '</span><strong>' + String.fromCharCode(65 + sp.answerIndex) + '. ' + esc(sp.correctText) + '</strong></div>'; }).join('')
@@ -1181,10 +1217,10 @@
       + '<div class="tab-head" style="padding-top:8px"><p>Chỉ nội dung tinh túy cô giao + web mẹ — mở nhanh phần cần nhớ. Bấm từng dòng để xem.</p></div>'
       + '<div class="cheat-list">'
       + '<div class="home-quick-row" style="padding:0"><a class="quick-link hot" href="#/writing/solutions"><span class="ql-ico">🧩</span><span>76 mẫu solution<span class="ql-sub">Email Q4.2</span></span></a><a class="quick-link" href="#/speaking/frames"><span class="ql-ico">🎤</span><span>Khung Speaking<span class="ql-sub">P2 · P3 · P4</span></span></a></div>'
-      + '<div class="note-card warn"><strong>Mẹo phòng thi:</strong> P5 gặp heading lạ → loại (đề thật có 8 heading, web chỉ 7). P4 Reading: 3 cặp + 1 câu lẻ. P1 Listening: “theatre” → chọn; giờ hẹn 5:30 / 6:30 / 7:30. Reading P2: nhớ từ khóa nối câu.</div>'
+      + '<div class="note-card warn"><strong>Mẹo phòng thi:</strong> P5 gặp heading lạ → loại (đề thật có 8 heading, web chỉ 7). P4 Reading: 3 cặp + 1 câu lẻ. P1 Listening: “theatre” → chọn; giờ hẹn 5:30 / 6:30 / 7:30. Reading P2: nhớ từ khóa nối câu. P3 Listening: học mẹo cô Q15 nguyên văn Word (Bố Win bừa bộn...).</div>'
       + '<div class="group-label">Reading P5 · Bản cô giáo (từ khóa) + web</div>' + p5
       + '<div class="group-label">Writing · Cheat email 3 dòng</div>' + emailCheat
-      + '<div class="group-label">Listening P3 · 17 mã 2 giọng</div>' + p3
+      + '<div class="group-label">Listening P3 · Mẹo cô giáo Q15 (Word)</div>' + p3
       + '<div class="group-label">Listening P2 · 8 topic cô giao</div>' + l2
       + '<div class="group-label">Reading P4 · cặp đáp án</div>' + r4
       + '<div class="group-label">Reading P2+3 · 12 topic cô giao</div>' + p2
@@ -1240,6 +1276,22 @@
   ========================================================= */
   const SWDATA = window.APTIS_SW || { writingSets: [], writingPart1Bank: [], speakingPart1: [], speakingP4: [], speakingP4Combined: [], speakingP2: [], speakingP3: [] };
   const CONTENT = window.APTIS_CONTENT_SW || { teacherP5: {}, writingRules: [], reactionBank: {}, emailFrames: {}, wordSolutionCombos: [], solutionFormula: {}, solutionGroups: [], speaking: {}, writingPart23: {} };
+  const TL3 = CONTENT.teacherListeningP3 || { maleTopics: [], femaleTopics: [], legend: [] };
+
+  function teacherL3Topic(slug) {
+    const m = TL3.maleTopics || [], f = TL3.femaleTopics || [];
+    for (let i = 0; i < m.length; i++) if ((m[i].slugs || []).indexOf(slug) >= 0) return { group: 'male', lines: m[i].lines || [] };
+    for (let i = 0; i < f.length; i++) if ((f[i].slugs || []).indexOf(slug) >= 0) return { group: 'female', lines: f[i].lines || [] };
+    return null;
+  }
+  function teacherL3LinesHtml(t) {
+    return (t && t.lines || []).map(function (l) { return '<div>' + esc(l) + '</div>'; }).join('');
+  }
+  function teacherL3TopicCard(t) {
+    const links = (t.slugs || []).map(function (slug) { return '<a class="tc-tag" href="#/l3/' + esc(slug) + '" style="text-decoration:none">Luyện topic →</a>'; }).join('');
+    return '<div class="teacher-topic"><div class="teacher-quote">' + teacherL3LinesHtml(t) + '</div>'
+      + (links ? '<div class="tc-tags" style="margin-top:7px">' + links + '</div>' : '') + '</div>';
+  }
 
   function hlSlots(s) {
     return esc(s).replace(/\[[^\]]+\]/g, function (m) { return '<span class="slot">' + m + '</span>'; });

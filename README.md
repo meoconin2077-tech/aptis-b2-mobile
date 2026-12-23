@@ -29,3 +29,7 @@ Static site — deploy trực tiếp lên Vercel (không cần build).
 - **Speaking**: khung Part 2/3/4 (bản đầy đủ + rút gọn), 4 câu cảm xúc + câu thần chú, 28 câu Part 1, thư viện **51 tranh Part 2**, **47 cặp tranh Part 3**, **58 topic Part 4 + 6 đề gộp** kèm bài mẫu web.
 - **Cheat sheet Reading P5**: bổ sung **bản từ khóa cô giáo** cho 8 topic cô đã ghi thứ tự (7 cũ + Film Critics), 5 topic mới dùng heading web.
 - Thêm 13 thẻ ghi nhớ mới (từ khóa cô, solution, email, speaking).
+
+## Bản cập nhật v4 — Listening P3 mẹo cô giáo
+- Thêm trang **Mẹo cô giáo Q15** (nguyên văn Word `LR cho các bạn B2 New (21.12.26).docx`): đủ 17 topic dạng thơ/cách đọc dễ nhớ (Bố Win bừa bộn, Win Bảo Mẹ bán ruộng, Mẹ Win Bừa Bộn…), nhóm nam nói trước & nữ nói trước, quy ước 0/1/2.
+- Trang từng topic Listening P3, cheat sheet và thẻ ghi nhớ chỉ dùng **mẹo cô giáo nguyên văn** (bỏ bảng mẹo web cũ).

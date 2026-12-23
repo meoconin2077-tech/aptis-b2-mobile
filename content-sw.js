@@ -43,6 +43,36 @@ window.APTIS_CONTENT_SW = {
     }
   },
 
+  /* Nguyên văn phần Question 15 — Listening của cô trong file Word
+     "LR cho các bạn B2 New (21.12.26).docx". Không sửa từ ngữ, chỉ bỏ dấu "+ " đầu dòng. */
+  teacherListeningP3: {
+    title: "Question 15 : Listening P3 — Mẹo cô giáo (nguyên văn Word 21.12.26)",
+    source: "LR cho các bạn B2 New (21.12.26).docx — Question 15",
+    intro: "Những chủ đề bôi đen : Đáp án đang theo quy luật nam nói trước . Nếu đi thi mà nữ nói trước mình sẽ đổi M thành W và ngược lại. Both giữ nguyên :",
+    legend: ["0 là Both", "1 là Men", "2 là Woman"],
+    femaleIntro: "Những chủ đề sau chỉ có phiên bản nữ nói trước :",
+    maleTopics: [
+      { slugs: ["the-arts"], lines: ["Arts : Nam(M) và nữ(W)  , Cả hai (B) cùng đang vẽ , nữ(W) rời đi"] },
+      { slugs: ["the-music"], lines: ["Music : Nam(M) thích cả hai (B) , nữ(W) cũng thích cả hai(B)"] },
+      { slugs: ["university-and-technology"], lines: ["University and technology : Bố (B) dẫn nữ(W) đến trường , Nam (M) dẫn nữ(W) đi chơi"] },
+      { slugs: ["the-politics"], lines: ["Politics : Cả (B) nam(M) và nữ(W) đều(B) tôn trọng chính trị"] },
+      { slugs: ["urban-farming"], lines: ["Urban farming : Win (W) Bảo(B) Mẹ(Man) bán (B) ruộng"] },
+      { slugs: ["local-festivals", "local-cultural-differences"], lines: ["Local festivals/Local Cutural Differences : Mẹ (M) bảo(B) Win (W) tìm em gái(W)"] },
+      { slugs: ["community-design"], lines: ["Design : Bố ( B) Win (W) Muốn (M) Bán (B) bản thiết kế"] },
+      { slugs: ["information-and-technology"], lines: ["Information and Technology ( IT) : Nam (M) chê nữ (W) kém công nghệ , Nữ (W) thì nghĩ cả hai (B) đều giỏi ."] },
+      { slugs: ["children-and-teenagers-with-technology"], lines: ["Children and Teenagers with Technology : Công nghệ biến (B) bạn (B) Mê (M) Web(W)", "Children and Teenagers with Technology : 0012"] },
+      { slugs: ["homeschooling"], lines: ["Homeschooling: 1220 ( MWWB  )"] },
+      { slugs: ["environmental-volunteer-program"], lines: ["Environmental volunteer program : 0121"] },
+      { slugs: ["work-business-business-and-culture"], lines: ["Work Business/ Business and Cultural : 1022"] }
+    ],
+    femaleTopics: [
+      { slugs: ["the-internet"], lines: ["Internet : Bố Win bừa bộn (BWBB)"] },
+      { slugs: ["changes-in-the-workplace"], lines: ["Work place :  : Nam(M) chê nữ(W) lười , cả hai (B) cùng nghèo nên nam(M) rời đi"] },
+      { slugs: ["beauty"], lines: ["Beauty : NỮ : Nam (M) dẫn nữ(W) đi làm đẹp , cả hai(B) cùng bị bà(W) chủ quán lừa"] },
+      { slugs: ["actors"], lines: ["Actors : Mẹ Win Bừa Bộn (MWBB)"] }
+    ]
+  },
+
   writingRules: [
     "Thứ tự làm bài: Part 1 → Part 4 → Part 2/3 (Part 4 nhiều điểm nhất, làm khi đầu còn tỉnh).",
     "Luôn đủ số từ đề yêu cầu: Part 2 khoảng 20–30 từ; Part 3 mỗi câu 30–40 từ; Part 4 Q4.1 informal khoảng 50 từ, Q4.2 formal 120–150 từ.",

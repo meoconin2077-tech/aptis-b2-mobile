@@ -598,3 +598,19 @@ html[data-theme="light"] .teacher-order li strong { color: #8a5d00; }
 .checks-list li { font-size: 12.5px; color: var(--muted); line-height: 1.5; padding-left: 19px; position: relative; }
 .checks-list li::before { content: "✓"; position: absolute; left: 0; color: var(--ok); font-weight: 900; }
 @media (max-width: 360px) { .bottom-nav-inner.five .nav-item { font-size: 9px; } .vocab-grid { grid-template-columns: 1fr; } }
+
+/* ============ Listening P3 — Mẹo cô giáo (nguyên văn Word) ============ */
+.teacher-banner { display: flex; align-items: center; gap: 10px; margin: 0 14px 10px; padding: 11px 12px; border-radius: 14px; text-decoration: none; color: var(--text); background: linear-gradient(135deg, color-mix(in srgb, var(--warn-soft) 65%, var(--panel)), var(--panel)); border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--line)); }
+.teacher-banner .tb-ico { font-size: 22px; flex: none; }
+.teacher-banner .tb-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.teacher-banner .tb-main strong { font-size: 12.8px; color: var(--warn); line-height: 1.35; }
+.teacher-banner .tb-main span { font-size: 11.3px; color: var(--muted); line-height: 1.4; }
+.teacher-banner .tb-arrow { color: var(--warn); font-size: 22px; font-weight: 800; flex: none; }
+.teacher-mnemonic { border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); background: linear-gradient(180deg, color-mix(in srgb, var(--warn-soft) 55%, var(--panel)), var(--panel)); }
+.teacher-quote { background: var(--bg-soft); border: 1px solid color-mix(in srgb, var(--warn) 30%, var(--line)); border-left: 3px solid var(--warn); border-radius: 0 11px 11px 0; padding: 9px 11px; font-size: 13.6px; line-height: 1.65; font-weight: 650; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.teacher-rule { margin-top: 7px; font-size: 11.5px; line-height: 1.55; color: var(--muted); }
+.teacher-rule strong { color: var(--warn); }
+.teacher-topic { background: var(--panel); border: 1px solid var(--line); border-radius: 13px; padding: 10px 11px; margin-bottom: 8px; }
+.teacher-topic .teacher-quote { font-size: 13px; }
+.teacher-cheat-line { background: var(--bg-soft); border: 1px solid var(--line); border-radius: 10px; padding: 8px 9px; margin-top: 6px; font-size: 12.2px; line-height: 1.55; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+html[data-theme="light"] .teacher-quote, html[data-theme="light"] .teacher-cheat-line { color: #233b58; }
