@@ -1,0 +1,33 @@
+{
+  "name": "Aptis B2 — Học đúng chủ đề",
+  "short_name": "Aptis B2",
+  "description": "Ôn Aptis B2 trên điện thoại: Reading P5, P2+3, P4, Listening P3, P2, P4, P1 — audio, chấm điểm, cheat sheet, thẻ ghi nhớ.",
+  "lang": "vi",
+  "dir": "ltr",
+  "start_url": "./#/",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#05080f",
+  "theme_color": "#05080f",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Ôn nhanh (thẻ ghi nhớ)",
+      "short_name": "Ôn nhanh",
+      "url": "./#/cards",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Cheat sheet",
+      "short_name": "Cheat sheet",
+      "url": "./#/cheat",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

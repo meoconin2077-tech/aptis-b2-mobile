@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5">
+  <meta name="theme-color" content="#05080f">
+  <meta name="color-scheme" content="dark light">
+  <title>Aptis B2 — Học đúng chủ đề</title>
+  <meta name="description" content="Học Aptis B2 trên điện thoại: Reading P5, P2+3, P4, Listening P3, P2, P4, P1 — lọc đúng chủ đề cô giao, có audio, chấm điểm và cheat sheet.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" href="./favicon.png">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="app"></div>
+  <nav class="bottom-nav" id="bottomNav" aria-label="Điều hướng chính">
+    <div class="bottom-nav-inner">
+      <a class="nav-item" data-tab="home" href="#/">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
+        <span>Học</span>
+      </a>
+      <a class="nav-item" data-tab="cards" href="#/cards">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="14" height="14" rx="3"/><path d="M7 3h11a3 3 0 0 1 3 3v11"/><path d="M7.5 12h5M10 9.5v5"/></svg>
+        <span>Ôn nhanh</span>
+      </a>
+      <a class="nav-item" data-tab="cheat" href="#/cheat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8.5 10h7M8.5 14h7M8.5 18h4"/></svg>
+        <span>Cheat sheet</span>
+      </a>
+      <a class="nav-item" data-tab="progress" href="#/progress">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+        <span>Tiến độ</span>
+      </a>
+    </div>
+  </nav>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
